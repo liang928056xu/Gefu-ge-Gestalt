@@ -1,0 +1,23 @@
+[package]
+name = "gestalt"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[lib]
+name = "gestalt_sprache"
+path = "src/bibliothek.rs"
+
+[[bin]]
+name = "gestalt"
+path = "src/main.rs"
+
+[dependencies]
+gemeinsam = { path = "../gemeinsam" }
+serde.workspace = true
+serde_json.workspace = true
+unicode-normalization.workspace = true
+tiny-skia.workspace = true
+fontdue.workspace = true
+png.workspace = true
+minifb.workspace = true

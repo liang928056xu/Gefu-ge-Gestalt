@@ -1,0 +1,28 @@
+[package]
+name = "gefuege"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[lib]
+name = "gefuege_sprache"
+path = "src/bibliothek.rs"
+
+[[bin]]
+name = "gefuege"
+path = "src/main.rs"
+
+[dependencies]
+gemeinsam = { path = "../gemeinsam" }
+serde.workspace = true
+serde_json.workspace = true
+unicode-normalization.workspace = true
+rusqlite.workspace = true
+sha2.workspace = true
+libc.workspace = true
+cranelift-codegen.workspace = true
+cranelift-frontend.workspace = true
+cranelift-module.workspace = true
+cranelift-native.workspace = true
+cranelift-object.workspace = true
+target-lexicon.workspace = true
