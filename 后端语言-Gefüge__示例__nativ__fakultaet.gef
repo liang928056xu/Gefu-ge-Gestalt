@@ -1,0 +1,13 @@
+// Dieses Programm wird mit Cranelift in echten Maschinencode übersetzt.
+verfahren Fakultät [n :: Ganzzahl] ergibt Ganzzahl {
+    wenn n <= 1 {
+        ergebnis 1
+    }
+    ergebnis n * Fakultät[n - 1]
+}
+
+werk Haupt {
+    beginn {
+        ausgeben Fakultät[10]
+    }
+}

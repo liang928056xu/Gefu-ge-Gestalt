@@ -1,0 +1,88 @@
+// Datenanalyse: Messreihen, Deskriptivstatistik und lineare Regression.
+// Die Berechnung erfolgt in Gefüge; Gestalt zeichnet nur die Ergebnisse.
+
+tabelle Benutzer {
+    kennung :: Schrift @schlüssel
+    anzeigename :: Schrift
+    kennwortstreu :: Schrift
+    rolle :: Schrift
+}
+
+tabelle Messpunkt {
+    kennung :: Schrift @schlüssel
+    serie :: Schrift
+    x :: Dezimalzahl
+    y :: Dezimalzahl
+}
+
+schnittstelle Analysedienst {
+    zugang Anmelden [benutzer :: Schrift; kennwort :: Schrift] ergibt Schrift
+    zugang Punkte [serie :: Schrift] ergibt Folge[Messpunkt] @anmeldung
+    zugang Kennzahlen [serie :: Schrift] ergibt Folge[Dezimalzahl] @anmeldung
+}
+
+werk Initialisieren {
+    beginn {
+        wert konten :: Folge[Benutzer] := speicher_alle[Benutzer]
+        wenn länge[konten] = 0 {
+            speicher_anlegen[Benutzer; Benutzer {
+                kennung: „admin“,
+                anzeigename: „Administrator“,
+                kennwortstreu: kennwort_hash[„gefuege2026“],
+                rolle: „verwalter“
+            }]
+        }
+        wert punkte :: Folge[Messpunkt] := speicher_alle[Messpunkt]
+        wenn länge[punkte] = 0 {
+            speicher_anlegen[Messpunkt; Messpunkt { kennung: „T-01“, serie: „Temperatur“, x: 1,0, y: 21,5 }]
+            speicher_anlegen[Messpunkt; Messpunkt { kennung: „T-02“, serie: „Temperatur“, x: 2,0, y: 22,1 }]
+            speicher_anlegen[Messpunkt; Messpunkt { kennung: „T-03“, serie: „Temperatur“, x: 3,0, y: 23,4 }]
+            speicher_anlegen[Messpunkt; Messpunkt { kennung: „T-04“, serie: „Temperatur“, x: 4,0, y: 24,8 }]
+            speicher_anlegen[Messpunkt; Messpunkt { kennung: „T-05“, serie: „Temperatur“, x: 5,0, y: 26,2 }]
+            speicher_anlegen[Messpunkt; Messpunkt { kennung: „T-06“, serie: „Temperatur“, x: 6,0, y: 27,1 }]
+            speicher_anlegen[Messpunkt; Messpunkt { kennung: „T-07“, serie: „Temperatur“, x: 7,0, y: 28,9 }]
+            speicher_anlegen[Messpunkt; Messpunkt { kennung: „T-08“, serie: „Temperatur“, x: 8,0, y: 30,0 }]
+        }
+    }
+}
+
+dienst Analysedienst {
+    zugang Anmelden [benutzer :: Schrift; kennwort :: Schrift] ergibt Schrift {
+        wert treffer :: Folge[Benutzer] := speicher_suchen[Benutzer; benutzer]
+        wenn länge[treffer] = 0 {
+            wirf „Benutzer oder Kennwort ist falsch.“
+        }
+        wert konto :: Benutzer := treffer[0]
+        wenn nicht kennwort_prüfen[kennwort; konto.kennwortstreu] {
+            wirf „Benutzer oder Kennwort ist falsch.“
+        }
+        ergebnis sitzung_erzeugen[konto.kennung; konto.rolle]
+    }
+
+    zugang Punkte [serie :: Schrift] ergibt Folge[Messpunkt] @anmeldung {
+        ergebnis speicher_suchen[Messpunkt; serie]
+    }
+
+    zugang Kennzahlen [serie :: Schrift] ergibt Folge[Dezimalzahl] @anmeldung {
+        wert punkte :: Folge[Messpunkt] := speicher_suchen[Messpunkt; serie]
+        wenn länge[punkte] < 2 {
+            wirf „Für die Analyse werden mindestens zwei Messpunkte benötigt.“
+        }
+        wert xs :: Folge[Dezimalzahl] := []
+        wert ys :: Folge[Dezimalzahl] := []
+        für p in punkte {
+            setze xs := anfügen[xs; p.x]
+            setze ys := anfügen[ys; p.y]
+        }
+        wert reg :: Folge[Dezimalzahl] := lineare_regression[xs; ys]
+        ergebnis [
+            dezimal[länge[punkte]];
+            mittelwert[xs];
+            median[xs];
+            standardabweichung[xs];
+            korrelation[xs; ys];
+            reg[0];
+            reg[1]
+        ]
+    }
+}

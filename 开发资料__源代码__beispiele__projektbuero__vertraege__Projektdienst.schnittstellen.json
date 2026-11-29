@@ -1,0 +1,408 @@
+{
+  "vertragsversion": 1,
+  "protokollversion": 1,
+  "name": "Projektdienst",
+  "zugang": [
+    {
+      "name": "Anmelden",
+      "parameter": [
+        {
+          "name": "benutzer",
+          "typ": {
+            "art": "schrift"
+          },
+          "optional": false
+        },
+        {
+          "name": "kennwort",
+          "typ": {
+            "art": "schrift"
+          },
+          "optional": false
+        }
+      ],
+      "ergebnis": {
+        "art": "schrift"
+      },
+      "anmeldung": false,
+      "rollen": [],
+      "zeitlimit_ms": 30000,
+      "fehler": [
+        "eingabe.ungueltig",
+        "berechtigung.verweigert",
+        "datenbank.fehler",
+        "anwendung.fehler"
+      ]
+    },
+    {
+      "name": "Projekte",
+      "parameter": [],
+      "ergebnis": {
+        "art": "folge",
+        "element": {
+          "art": "struktur",
+          "name": "Projekt"
+        }
+      },
+      "anmeldung": true,
+      "rollen": [],
+      "zeitlimit_ms": 30000,
+      "fehler": [
+        "eingabe.ungueltig",
+        "berechtigung.verweigert",
+        "datenbank.fehler",
+        "anwendung.fehler"
+      ]
+    },
+    {
+      "name": "Aufgaben",
+      "parameter": [
+        {
+          "name": "projekt",
+          "typ": {
+            "art": "schrift"
+          },
+          "optional": false
+        }
+      ],
+      "ergebnis": {
+        "art": "folge",
+        "element": {
+          "art": "struktur",
+          "name": "Aufgabe"
+        }
+      },
+      "anmeldung": true,
+      "rollen": [],
+      "zeitlimit_ms": 30000,
+      "fehler": [
+        "eingabe.ungueltig",
+        "berechtigung.verweigert",
+        "datenbank.fehler",
+        "anwendung.fehler"
+      ]
+    },
+    {
+      "name": "ProjektAnlegen",
+      "parameter": [
+        {
+          "name": "kennung",
+          "typ": {
+            "art": "schrift"
+          },
+          "optional": false
+        },
+        {
+          "name": "name",
+          "typ": {
+            "art": "schrift"
+          },
+          "optional": false
+        },
+        {
+          "name": "leitung",
+          "typ": {
+            "art": "schrift"
+          },
+          "optional": false
+        }
+      ],
+      "ergebnis": {
+        "art": "struktur",
+        "name": "Projekt"
+      },
+      "anmeldung": true,
+      "rollen": [],
+      "zeitlimit_ms": 30000,
+      "fehler": [
+        "eingabe.ungueltig",
+        "berechtigung.verweigert",
+        "datenbank.fehler",
+        "anwendung.fehler"
+      ]
+    },
+    {
+      "name": "AufgabeAnlegen",
+      "parameter": [
+        {
+          "name": "kennung",
+          "typ": {
+            "art": "schrift"
+          },
+          "optional": false
+        },
+        {
+          "name": "projekt",
+          "typ": {
+            "art": "schrift"
+          },
+          "optional": false
+        },
+        {
+          "name": "titel",
+          "typ": {
+            "art": "schrift"
+          },
+          "optional": false
+        },
+        {
+          "name": "verantwortlich",
+          "typ": {
+            "art": "schrift"
+          },
+          "optional": false
+        },
+        {
+          "name": "start",
+          "typ": {
+            "art": "schrift"
+          },
+          "optional": false
+        },
+        {
+          "name": "endet",
+          "typ": {
+            "art": "schrift"
+          },
+          "optional": false
+        }
+      ],
+      "ergebnis": {
+        "art": "struktur",
+        "name": "Aufgabe"
+      },
+      "anmeldung": true,
+      "rollen": [],
+      "zeitlimit_ms": 30000,
+      "fehler": [
+        "eingabe.ungueltig",
+        "berechtigung.verweigert",
+        "datenbank.fehler",
+        "anwendung.fehler"
+      ]
+    },
+    {
+      "name": "AufgabeAktualisieren",
+      "parameter": [
+        {
+          "name": "kennung",
+          "typ": {
+            "art": "schrift"
+          },
+          "optional": false
+        },
+        {
+          "name": "status",
+          "typ": {
+            "art": "schrift"
+          },
+          "optional": false
+        },
+        {
+          "name": "fortschritt",
+          "typ": {
+            "art": "ganzzahl"
+          },
+          "optional": false
+        },
+        {
+          "name": "erwartete_version",
+          "typ": {
+            "art": "ganzzahl"
+          },
+          "optional": false
+        }
+      ],
+      "ergebnis": {
+        "art": "struktur",
+        "name": "Aufgabe"
+      },
+      "anmeldung": true,
+      "rollen": [],
+      "zeitlimit_ms": 30000,
+      "fehler": [
+        "eingabe.ungueltig",
+        "berechtigung.verweigert",
+        "datenbank.fehler",
+        "anwendung.fehler"
+      ]
+    },
+    {
+      "name": "AufgabeFreigeben",
+      "parameter": [
+        {
+          "name": "kennung",
+          "typ": {
+            "art": "schrift"
+          },
+          "optional": false
+        },
+        {
+          "name": "erwartete_version",
+          "typ": {
+            "art": "ganzzahl"
+          },
+          "optional": false
+        }
+      ],
+      "ergebnis": {
+        "art": "struktur",
+        "name": "Aufgabe"
+      },
+      "anmeldung": true,
+      "rollen": [
+        "verwalter"
+      ],
+      "zeitlimit_ms": 30000,
+      "fehler": [
+        "eingabe.ungueltig",
+        "berechtigung.verweigert",
+        "datenbank.fehler",
+        "anwendung.fehler"
+      ]
+    }
+  ],
+  "strukturen": [
+    {
+      "name": "Benutzer",
+      "felder": [
+        {
+          "name": "kennung",
+          "typ": {
+            "art": "schrift"
+          },
+          "optional": false
+        },
+        {
+          "name": "anzeigename",
+          "typ": {
+            "art": "schrift"
+          },
+          "optional": false
+        },
+        {
+          "name": "kennwortstreu",
+          "typ": {
+            "art": "schrift"
+          },
+          "optional": false
+        },
+        {
+          "name": "rolle",
+          "typ": {
+            "art": "schrift"
+          },
+          "optional": false
+        }
+      ]
+    },
+    {
+      "name": "Projekt",
+      "felder": [
+        {
+          "name": "kennung",
+          "typ": {
+            "art": "schrift"
+          },
+          "optional": false
+        },
+        {
+          "name": "name",
+          "typ": {
+            "art": "schrift"
+          },
+          "optional": false
+        },
+        {
+          "name": "leitung",
+          "typ": {
+            "art": "schrift"
+          },
+          "optional": false
+        },
+        {
+          "name": "status",
+          "typ": {
+            "art": "schrift"
+          },
+          "optional": false
+        },
+        {
+          "name": "version",
+          "typ": {
+            "art": "ganzzahl"
+          },
+          "optional": false
+        }
+      ]
+    },
+    {
+      "name": "Aufgabe",
+      "felder": [
+        {
+          "name": "kennung",
+          "typ": {
+            "art": "schrift"
+          },
+          "optional": false
+        },
+        {
+          "name": "projekt",
+          "typ": {
+            "art": "schrift"
+          },
+          "optional": false
+        },
+        {
+          "name": "titel",
+          "typ": {
+            "art": "schrift"
+          },
+          "optional": false
+        },
+        {
+          "name": "verantwortlich",
+          "typ": {
+            "art": "schrift"
+          },
+          "optional": false
+        },
+        {
+          "name": "status",
+          "typ": {
+            "art": "schrift"
+          },
+          "optional": false
+        },
+        {
+          "name": "start",
+          "typ": {
+            "art": "schrift"
+          },
+          "optional": false
+        },
+        {
+          "name": "endet",
+          "typ": {
+            "art": "schrift"
+          },
+          "optional": false
+        },
+        {
+          "name": "fortschritt",
+          "typ": {
+            "art": "ganzzahl"
+          },
+          "optional": false
+        },
+        {
+          "name": "version",
+          "typ": {
+            "art": "ganzzahl"
+          },
+          "optional": false
+        }
+      ]
+    }
+  ]
+}

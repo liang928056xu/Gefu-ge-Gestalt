@@ -1,0 +1,9 @@
+// MQTT-3.1.1-Subscribe (QoS 0), liest zwei Nachrichten.
+werk MqttAbonnieren {
+    beginn {
+        wert nachrichten :: Folge[Schrift] := mqtt_abonnieren[„127.0.0.1:1883“; „werkstatt/temperatur“; „gefuege-monitor“; 2; 5000]
+        für nachricht in nachrichten {
+            ausgeben nachricht
+        }
+    }
+}

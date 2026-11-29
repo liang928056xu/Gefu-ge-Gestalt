@@ -1,0 +1,6 @@
+// Nativer Dienst mit Zeichenketten: Concat im Maschinencode.
+dienst Gruss {
+    zugang Hallo [vorname :: Schrift; nachname :: Schrift] ergibt Schrift {
+        ergebnis „Hallo, “ + vorname + „ “ + nachname + „!“
+    }
+}

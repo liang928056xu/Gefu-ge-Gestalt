@@ -1,0 +1,149 @@
+ansicht Analyse:
+    titel ← „Datenanalyse“
+    größe ← 1180 × 900
+    hintergrund ← farbe(242; 245; 249)
+    gestaltung ← „../gestaltung/erscheinung.gest“
+
+    zustand sitzung :: Schrift ← „“
+    zustand benutzer :: Schrift ← „“
+    zustand kennwort :: Schrift ← „“
+    zustand fehler :: Schrift ← „“
+    zustand punkte :: Folge[Messpunkt] ← []
+    zustand kennzahlen :: Folge[Dezimalzahl] ← []
+
+    wenn sitzung = „“:
+        karte Anmeldung:
+            titel ← „Anmeldung“
+            breite ← 520
+            ausrichtung ← „mitte“
+            stil ← „Karte“
+            senkrecht:
+                abstand ← 12
+                schrift:
+                    inhalt ← „Datenanalyse“
+                    schriftgröße ← 26
+                    gewicht ← 700
+                eingabe Benutzer:
+                    platzhalter ← „Benutzerkennung“
+                    wert ↔ benutzer
+                kennwort Kennwort:
+                    platzhalter ← „Kennwort“
+                    wert ↔ kennwort
+                taste Anmelden:
+                    inhalt ← „Anmelden“
+                    breite ← 180
+                    stil ← „Haupttaste“
+                    bei drücken:
+                        setze fehler ← „“
+                        anfordern Analysedienst.Anmelden
+                            mit benutzer ← benutzer
+                            mit kennwort ← kennwort
+                            empfangen → sitzung
+                            danach:
+                                anfordern Analysedienst.Punkte
+                                    mit serie ← „Temperatur“
+                                    empfangen → punkte
+                                    bei fehler → fehler
+                                anfordern Analysedienst.Kennzahlen
+                                    mit serie ← „Temperatur“
+                                    empfangen → kennzahlen
+                                    bei fehler → fehler
+                            bei fehler → fehler
+                schrift:
+                    inhalt ← fehler
+                    vordergrund ← farbe(180; 40; 50)
+    sonst:
+        senkrecht:
+            innenraum ← 24
+            abstand ← 14
+            waagerecht Kopf:
+                abstand ← 12
+                schrift:
+                    inhalt ← „Temperaturreihe — Deskriptivstatistik“
+                    schriftgröße ← 28
+                    gewicht ← 700
+                    breite ← 760
+                taste Aktualisieren:
+                    inhalt ← „Aktualisieren“
+                    breite ← 150
+                    stil ← „NebenTaste“
+                    bei drücken:
+                        setze fehler ← „“
+                        anfordern Analysedienst.Punkte
+                            mit serie ← „Temperatur“
+                            empfangen → punkte
+                            bei fehler → fehler
+                        anfordern Analysedienst.Kennzahlen
+                            mit serie ← „Temperatur“
+                            empfangen → kennzahlen
+                            bei fehler → fehler
+                taste Abmelden:
+                    inhalt ← „Abmelden“
+                    breite ← 120
+                    stil ← „NebenTaste“
+                    bei drücken:
+                        setze sitzung ← „“
+                        setze punkte ← []
+                        setze kennzahlen ← []
+            waagerecht Kennzahlen:
+                abstand ← 10
+                karte Anzahl:
+                    breite ← 150
+                    titel ← „Punkte“
+                    schrift:
+                        inhalt ← text(kennzahlen[0])
+                        schriftgröße ← 24
+                karte Mittel:
+                    breite ← 150
+                    titel ← „Mittel x“
+                    schrift:
+                        inhalt ← text(kennzahlen[1])
+                        schriftgröße ← 24
+                karte Median:
+                    breite ← 150
+                    titel ← „Median“
+                    schrift:
+                        inhalt ← text(kennzahlen[2])
+                        schriftgröße ← 24
+                karte Streuung:
+                    breite ← 150
+                    titel ← „Stdabw.“
+                    schrift:
+                        inhalt ← text(kennzahlen[3])
+                        schriftgröße ← 24
+                karte Korrelation:
+                    breite ← 160
+                    titel ← „Korrelation“
+                    schrift:
+                        inhalt ← text(kennzahlen[4])
+                        schriftgröße ← 24
+            waagerecht Regression:
+                abstand ← 10
+                karte Steigung:
+                    breite ← 260
+                    titel ← „Regression Steigung“
+                    schrift:
+                        inhalt ← text(kennzahlen[5])
+                        schriftgröße ← 22
+                karte Achse:
+                    breite ← 260
+                    titel ← „Achsenabschnitt“
+                    schrift:
+                        inhalt ← text(kennzahlen[6])
+                        schriftgröße ← 22
+            tabelle Punkte:
+                höhe ← 250
+                spalten ← [„Kennung“; „x“; „y“]
+                felder ← [„kennung“; „x“; „y“]
+                breiten ← [200; 200; 200]
+                zeilen ← punkte
+            diagramm Streuung:
+                art ← „punkte“
+                daten ← punkte
+                kategorie ← „x“
+                wertfeld ← „y“
+                titel ← „Temperatur über x“
+                höhe ← 220
+            schrift:
+                inhalt ← fehler
+                vordergrund ← farbe(180; 40; 50)

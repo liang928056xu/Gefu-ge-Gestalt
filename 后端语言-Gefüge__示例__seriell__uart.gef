@@ -1,0 +1,10 @@
+// Serielle Schnittstelle unter macOS/Linux. Pfad an das Gerät anpassen.
+werk UartBeispiel {
+    beginn {
+        wert fd :: Ganzzahl := seriell_öffnen[„/dev/tty.usbserial-0001“; 115200]
+        seriell_schreiben[fd; „HALLO\n“]
+        wert antwort :: Schrift := seriell_lesen[fd; 128; 2000]
+        ausgeben antwort
+        seriell_schließen[fd]
+    }
+}

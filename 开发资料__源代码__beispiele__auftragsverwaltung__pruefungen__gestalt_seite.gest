@@ -1,0 +1,6 @@
+ansicht Prüfseite:
+    titel ← „Auftragsverwaltung — Prüfseite“
+    größe ← 800 × 600
+    schrift:
+        inhalt ← „Native Oberfläche der Auftragsverwaltung“
+        schriftgröße ← 20

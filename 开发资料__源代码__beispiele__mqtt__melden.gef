@@ -1,0 +1,7 @@
+// MQTT-3.1.1-Publish (QoS 0), Beispiel für einen lokalen Broker.
+werk MqttMelden {
+    beginn {
+        mqtt_veröffentlichen[„127.0.0.1:1883“; „werkstatt/temperatur“; „21,5“; „gefuege-simulator“]
+        ausgeben „MQTT-Nachricht gesendet“
+    }
+}

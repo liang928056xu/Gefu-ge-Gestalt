@@ -1,0 +1,11 @@
+// Werkstatt-Manifest des Gerätemonitors.
+werk Vorhaben {
+    beginn {
+        wert name :: Schrift := „Gerätemonitor“
+        wert version :: Schrift := „0.1.0“
+        wert dienst :: Schrift := „Gerätedienst“
+        wert datenbank :: Schrift := „daten/geraete.db“
+        wert adresse :: Schrift := „127.0.0.1:7880“
+        wert startseite :: Schrift := „oberflaeche/monitor.gest“
+    }
+}

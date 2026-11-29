@@ -1,0 +1,240 @@
+{
+  "vertragsversion": 1,
+  "protokollversion": 1,
+  "name": "Auftragsdienst",
+  "zugang": [
+    {
+      "name": "Anmelden",
+      "parameter": [
+        {
+          "name": "benutzer",
+          "typ": {
+            "art": "schrift"
+          },
+          "optional": false
+        },
+        {
+          "name": "kennwort",
+          "typ": {
+            "art": "schrift"
+          },
+          "optional": false
+        }
+      ],
+      "ergebnis": {
+        "art": "schrift"
+      },
+      "anmeldung": false,
+      "rollen": [],
+      "zeitlimit_ms": 30000,
+      "fehler": [
+        "eingabe.ungueltig",
+        "berechtigung.verweigert",
+        "datenbank.fehler",
+        "anwendung.fehler"
+      ]
+    },
+    {
+      "name": "Auftragsliste",
+      "parameter": [],
+      "ergebnis": {
+        "art": "folge",
+        "element": {
+          "art": "struktur",
+          "name": "Auftrag"
+        }
+      },
+      "anmeldung": true,
+      "rollen": [],
+      "zeitlimit_ms": 30000,
+      "fehler": [
+        "eingabe.ungueltig",
+        "berechtigung.verweigert",
+        "datenbank.fehler",
+        "anwendung.fehler"
+      ]
+    },
+    {
+      "name": "Anlegen",
+      "parameter": [
+        {
+          "name": "nummer",
+          "typ": {
+            "art": "schrift"
+          },
+          "optional": false
+        },
+        {
+          "name": "bezeichnung",
+          "typ": {
+            "art": "schrift"
+          },
+          "optional": false
+        },
+        {
+          "name": "menge",
+          "typ": {
+            "art": "ganzzahl"
+          },
+          "optional": false
+        }
+      ],
+      "ergebnis": {
+        "art": "struktur",
+        "name": "Auftrag"
+      },
+      "anmeldung": true,
+      "rollen": [],
+      "zeitlimit_ms": 30000,
+      "fehler": [
+        "eingabe.ungueltig",
+        "berechtigung.verweigert",
+        "datenbank.fehler",
+        "anwendung.fehler"
+      ]
+    },
+    {
+      "name": "Prüfen",
+      "parameter": [
+        {
+          "name": "nummer",
+          "typ": {
+            "art": "schrift"
+          },
+          "optional": false
+        },
+        {
+          "name": "erwartete_version",
+          "typ": {
+            "art": "ganzzahl"
+          },
+          "optional": false
+        }
+      ],
+      "ergebnis": {
+        "art": "struktur",
+        "name": "Auftrag"
+      },
+      "anmeldung": true,
+      "rollen": [
+        "verwalter"
+      ],
+      "zeitlimit_ms": 30000,
+      "fehler": [
+        "eingabe.ungueltig",
+        "berechtigung.verweigert",
+        "datenbank.fehler",
+        "anwendung.fehler"
+      ]
+    },
+    {
+      "name": "Freigeben",
+      "parameter": [
+        {
+          "name": "nummer",
+          "typ": {
+            "art": "schrift"
+          },
+          "optional": false
+        },
+        {
+          "name": "erwartete_version",
+          "typ": {
+            "art": "ganzzahl"
+          },
+          "optional": false
+        }
+      ],
+      "ergebnis": {
+        "art": "struktur",
+        "name": "Auftrag"
+      },
+      "anmeldung": true,
+      "rollen": [
+        "verwalter"
+      ],
+      "zeitlimit_ms": 30000,
+      "fehler": [
+        "eingabe.ungueltig",
+        "berechtigung.verweigert",
+        "datenbank.fehler",
+        "anwendung.fehler"
+      ]
+    }
+  ],
+  "strukturen": [
+    {
+      "name": "Benutzer",
+      "felder": [
+        {
+          "name": "kennung",
+          "typ": {
+            "art": "schrift"
+          },
+          "optional": false
+        },
+        {
+          "name": "anzeigename",
+          "typ": {
+            "art": "schrift"
+          },
+          "optional": false
+        },
+        {
+          "name": "kennwortstreu",
+          "typ": {
+            "art": "schrift"
+          },
+          "optional": false
+        },
+        {
+          "name": "rolle",
+          "typ": {
+            "art": "schrift"
+          },
+          "optional": false
+        }
+      ]
+    },
+    {
+      "name": "Auftrag",
+      "felder": [
+        {
+          "name": "nummer",
+          "typ": {
+            "art": "schrift"
+          },
+          "optional": false
+        },
+        {
+          "name": "bezeichnung",
+          "typ": {
+            "art": "schrift"
+          },
+          "optional": false
+        },
+        {
+          "name": "menge",
+          "typ": {
+            "art": "ganzzahl"
+          },
+          "optional": false
+        },
+        {
+          "name": "phase",
+          "typ": {
+            "art": "schrift"
+          },
+          "optional": false
+        },
+        {
+          "name": "version",
+          "typ": {
+            "art": "ganzzahl"
+          },
+          "optional": false
+        }
+      ]
+    }
+  ]
+}

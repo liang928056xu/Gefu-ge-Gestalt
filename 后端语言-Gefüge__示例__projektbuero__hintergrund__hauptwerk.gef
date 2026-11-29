@@ -1,0 +1,145 @@
+// Projektbüro: Mehrbenutzer-Aufgaben, versionierte Updates und Freigabe.
+// Der Dienst ist ein eigener Prozess; Gestalt spricht nur über den Vertrag.
+
+tabelle Benutzer {
+    kennung :: Schrift @schlüssel
+    anzeigename :: Schrift
+    kennwortstreu :: Schrift
+    rolle :: Schrift
+}
+
+tabelle Projekt {
+    kennung :: Schrift @schlüssel
+    name :: Schrift
+    leitung :: Schrift
+    status :: Schrift
+    version :: Ganzzahl
+}
+
+tabelle Aufgabe {
+    kennung :: Schrift @schlüssel
+    projekt :: Schrift
+    titel :: Schrift
+    verantwortlich :: Schrift
+    status :: Schrift
+    start :: Schrift
+    endet :: Schrift
+    fortschritt :: Ganzzahl
+    version :: Ganzzahl
+}
+
+schnittstelle Projektdienst {
+    zugang Anmelden [benutzer :: Schrift; kennwort :: Schrift] ergibt Schrift
+    zugang Projekte [] ergibt Folge[Projekt] @anmeldung
+    zugang Aufgaben [projekt :: Schrift] ergibt Folge[Aufgabe] @anmeldung
+    zugang ProjektAnlegen [kennung :: Schrift; name :: Schrift; leitung :: Schrift] ergibt Projekt @anmeldung
+    zugang AufgabeAnlegen [
+        kennung :: Schrift;
+        projekt :: Schrift;
+        titel :: Schrift;
+        verantwortlich :: Schrift;
+        start :: Schrift;
+        endet :: Schrift
+    ] ergibt Aufgabe @anmeldung
+    zugang AufgabeAktualisieren [
+        kennung :: Schrift;
+        status :: Schrift;
+        fortschritt :: Ganzzahl;
+        erwartete_version :: Ganzzahl
+    ] ergibt Aufgabe @anmeldung
+    zugang AufgabeFreigeben [kennung :: Schrift; erwartete_version :: Ganzzahl] ergibt Aufgabe @anmeldung @rolle: verwalter
+}
+
+werk Initialisieren {
+    beginn {
+        wert konten :: Folge[Benutzer] := speicher_alle[Benutzer]
+        wenn länge[konten] = 0 {
+            speicher_anlegen[Benutzer; Benutzer { kennung: „admin“, anzeigename: „Administrator“, kennwortstreu: kennwort_hash[„gefuege2026“], rolle: „verwalter“ }]
+            speicher_anlegen[Benutzer; Benutzer { kennung: „anna“, anzeigename: „Anna“ , kennwortstreu: kennwort_hash[„anna2026“], rolle: „benutzer“ }]
+            speicher_anlegen[Benutzer; Benutzer { kennung: „ben“, anzeigename: „Ben“, kennwortstreu: kennwort_hash[„ben2026“], rolle: „benutzer“ }]
+        }
+        wert projekte :: Folge[Projekt] := speicher_alle[Projekt]
+        wenn länge[projekte] = 0 {
+            speicher_anlegen[Projekt; Projekt { kennung: „P-1“, name: „Produktstart“, leitung: „anna“, status: „Aktiv“, version: 0 }]
+            speicher_anlegen[Aufgabe; Aufgabe { kennung: „A-1“, projekt: „P-1“, titel: „Anforderungen“, verantwortlich: „anna“, status: „Freigegeben“, start: „2026-11-01“, endet: „2026-11-07“, fortschritt: 100, version: 1 }]
+            speicher_anlegen[Aufgabe; Aufgabe { kennung: „A-2“, projekt: „P-1“, titel: „Prototyp“, verantwortlich: „ben“, status: „In Arbeit“, start: „2026-11-08“, endet: „2026-11-20“, fortschritt: 45, version: 0 }]
+            speicher_anlegen[Aufgabe; Aufgabe { kennung: „A-3“, projekt: „P-1“, titel: „Abnahme“, verantwortlich: „anna“, status: „Offen“, start: „2026-11-21“, endet: „2026-11-30“, fortschritt: 0, version: 0 }]
+        }
+    }
+}
+
+dienst Projektdienst {
+    zugang Anmelden [benutzer :: Schrift; kennwort :: Schrift] ergibt Schrift {
+        wert treffer :: Folge[Benutzer] := speicher_suchen[Benutzer; benutzer]
+        wenn länge[treffer] = 0 { wirf „Benutzer oder Kennwort ist falsch.“ }
+        wert konto :: Benutzer := treffer[0]
+        wenn nicht kennwort_prüfen[kennwort; konto.kennwortstreu] { wirf „Benutzer oder Kennwort ist falsch.“ }
+        ergebnis sitzung_erzeugen[konto.kennung; konto.rolle]
+    }
+
+    zugang Projekte [] ergibt Folge[Projekt] @anmeldung {
+        ergebnis speicher_alle[Projekt]
+    }
+
+    zugang Aufgaben [projekt :: Schrift] ergibt Folge[Aufgabe] @anmeldung {
+        ergebnis speicher_suchen[Aufgabe; projekt]
+    }
+
+    zugang ProjektAnlegen [kennung :: Schrift; name :: Schrift; leitung :: Schrift] ergibt Projekt @anmeldung {
+        wenn länge[kennung] = 0 { wirf „Projektkennung fehlt.“ }
+        ergebnis speicher_anlegen[Projekt; Projekt { kennung: kennung, name: name, leitung: leitung, status: „Aktiv“, version: 0 }]
+    }
+
+    zugang AufgabeAnlegen [kennung :: Schrift; projekt :: Schrift; titel :: Schrift; verantwortlich :: Schrift; start :: Schrift; endet :: Schrift] ergibt Aufgabe @anmeldung {
+        wenn länge[kennung] = 0 { wirf „Aufgabenkennung fehlt.“ }
+        ergebnis speicher_anlegen[Aufgabe; Aufgabe {
+            kennung: kennung,
+            projekt: projekt,
+            titel: titel,
+            verantwortlich: verantwortlich,
+            status: „Offen“,
+            start: start,
+            endet: endet,
+            fortschritt: 0,
+            version: 0
+        }]
+    }
+
+    zugang AufgabeAktualisieren [kennung :: Schrift; status :: Schrift; fortschritt :: Ganzzahl; erwartete_version :: Ganzzahl] ergibt Aufgabe @anmeldung {
+        wert treffer :: Folge[Aufgabe] := speicher_suchen[Aufgabe; kennung]
+        wenn länge[treffer] = 0 { wirf „Aufgabe nicht gefunden.“ }
+        wert a :: Aufgabe := treffer[0]
+        wenn a.version <> erwartete_version { konflikt[„Die Aufgabe wurde zwischenzeitlich geändert.“] }
+        wenn fortschritt < 0 oder fortschritt > 100 { wirf „Fortschritt muss zwischen 0 und 100 liegen.“ }
+        ergebnis speicher_aktualisieren_versioniert[Aufgabe; Aufgabe {
+            kennung: a.kennung,
+            projekt: a.projekt,
+            titel: a.titel,
+            verantwortlich: a.verantwortlich,
+            status: status,
+            start: a.start,
+            endet: a.endet,
+            fortschritt: fortschritt,
+            version: a.version + 1
+        }; erwartete_version]
+    }
+
+    zugang AufgabeFreigeben [kennung :: Schrift; erwartete_version :: Ganzzahl] ergibt Aufgabe @anmeldung @rolle: verwalter {
+        wert treffer :: Folge[Aufgabe] := speicher_suchen[Aufgabe; kennung]
+        wenn länge[treffer] = 0 { wirf „Aufgabe nicht gefunden.“ }
+        wert a :: Aufgabe := treffer[0]
+        wenn a.version <> erwartete_version { konflikt[„Die Aufgabe wurde zwischenzeitlich geändert.“] }
+        wenn a.status <> „Prüfung“ { wirf „Nur Aufgaben in Prüfung können freigegeben werden.“ }
+        ergebnis speicher_aktualisieren_versioniert[Aufgabe; Aufgabe {
+            kennung: a.kennung,
+            projekt: a.projekt,
+            titel: a.titel,
+            verantwortlich: a.verantwortlich,
+            status: „Freigegeben“,
+            start: a.start,
+            endet: a.endet,
+            fortschritt: 100,
+            version: a.version + 1
+        }; erwartete_version]
+    }
+}

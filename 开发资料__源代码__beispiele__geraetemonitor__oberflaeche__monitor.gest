@@ -1,0 +1,105 @@
+ansicht Anmeldung:
+    titel ← „Gerätemonitor“
+    größe ← 1180 × 900
+    hintergrund ← farbe(242; 245; 249)
+    gestaltung ← „../gestaltung/erscheinung.gest“
+
+    zustand benutzer :: Schrift ← „“
+    zustand kennwort :: Schrift ← „“
+    zustand sitzung :: Schrift ← „“
+    zustand fehler :: Schrift ← „“
+
+    karte Karte:
+        titel ← „Anmeldung Gerätemonitor“
+        breite ← 520
+        ausrichtung ← „mitte“
+        stil ← „Karte“
+        senkrecht:
+            abstand ← 12
+            schrift:
+                inhalt ← „Gerätemonitor“
+                schriftgröße ← 26
+                gewicht ← 700
+            eingabe Benutzer:
+                platzhalter ← „Benutzerkennung“
+                wert ↔ benutzer
+            kennwort Kennwort:
+                platzhalter ← „Kennwort“
+                wert ↔ kennwort
+            taste Anmelden:
+                inhalt ← „Anmelden“
+                breite ← 180
+                stil ← „Haupttaste“
+                bei drücken:
+                    setze fehler ← „“
+                    anfordern Gerätedienst.Anmelden
+                        mit benutzer ← benutzer
+                        mit kennwort ← kennwort
+                        empfangen → sitzung
+                        danach:
+                            wechseln Monitor mit sitzung ← sitzung
+                        bei fehler → fehler
+            schrift:
+                inhalt ← fehler
+                vordergrund ← farbe(180; 40; 50)
+
+ansicht Monitor:
+    titel ← „Gerätemonitor — Live“
+    größe ← 1180 × 900
+    hintergrund ← farbe(242; 245; 249)
+    gestaltung ← „../gestaltung/erscheinung.gest“
+
+    zustand sitzung :: Schrift ← „“
+    zustand messwerte :: Folge[Messwert] ← []
+    zustand geraete :: Folge[Gerät] ← []
+    zustand fehler :: Schrift ← „“
+
+    bei start:
+        anfordern Gerätedienst.Messwerte
+            empfangen → messwerte
+            bei fehler → fehler
+        anfordern Gerätedienst.Geräte
+            empfangen → geraete
+            bei fehler → fehler
+
+    bei tick:
+        anfordern Gerätedienst.Messwerte
+            empfangen → messwerte
+            bei fehler → fehler
+
+    senkrecht:
+        innenraum ← 24
+        abstand ← 14
+        waagerecht Kopf:
+            abstand ← 12
+            schrift:
+                inhalt ← „Gerätemonitor“
+                schriftgröße ← 28
+                gewicht ← 700
+                breite ← 800
+            taste Abmelden:
+                inhalt ← „Abmelden“
+                breite ← 120
+                stil ← „NebenTaste“
+                bei drücken:
+                    setze sitzung ← „“
+                    wechseln Anmeldung
+        schrift:
+            inhalt ← „Aktualisierung: jede Sekunde über bei tick“
+            vordergrund ← farbe(100; 110; 125)
+        tabelle Messwerte:
+            höhe ← 300
+            spalten ← [„Zeitpunkt“; „Gerät“; „Temperatur“; „Schwingung“; „Alarm“]
+            felder ← [„zeitpunkt“; „gerät“; „temperatur“; „schwingung“; „alarm“]
+            breiten ← [260; 150; 180; 180; 140]
+            zeilen ← messwerte
+        diagramm Temperatur:
+            art ← „linie“
+            daten ← messwerte
+            kategorie ← „zeitpunkt“
+            wertfeld ← „temperatur“
+            titel ← „Temperaturverlauf“
+            höhe ← 240
+        schrift:
+            inhalt ← fehler
+            vordergrund ← farbe(180; 40; 50)

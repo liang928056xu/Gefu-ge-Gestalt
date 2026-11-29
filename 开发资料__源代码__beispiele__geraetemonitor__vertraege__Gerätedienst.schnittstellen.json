@@ -1,0 +1,252 @@
+{
+  "vertragsversion": 1,
+  "protokollversion": 1,
+  "name": "Gerätedienst",
+  "zugang": [
+    {
+      "name": "Anmelden",
+      "parameter": [
+        {
+          "name": "benutzer",
+          "typ": {
+            "art": "schrift"
+          },
+          "optional": false
+        },
+        {
+          "name": "kennwort",
+          "typ": {
+            "art": "schrift"
+          },
+          "optional": false
+        }
+      ],
+      "ergebnis": {
+        "art": "schrift"
+      },
+      "anmeldung": false,
+      "rollen": [],
+      "zeitlimit_ms": 30000,
+      "fehler": [
+        "eingabe.ungueltig",
+        "berechtigung.verweigert",
+        "datenbank.fehler",
+        "anwendung.fehler"
+      ]
+    },
+    {
+      "name": "Geräte",
+      "parameter": [],
+      "ergebnis": {
+        "art": "folge",
+        "element": {
+          "art": "struktur",
+          "name": "Gerät"
+        }
+      },
+      "anmeldung": true,
+      "rollen": [],
+      "zeitlimit_ms": 30000,
+      "fehler": [
+        "eingabe.ungueltig",
+        "berechtigung.verweigert",
+        "datenbank.fehler",
+        "anwendung.fehler"
+      ]
+    },
+    {
+      "name": "Messwerte",
+      "parameter": [],
+      "ergebnis": {
+        "art": "folge",
+        "element": {
+          "art": "struktur",
+          "name": "Messwert"
+        }
+      },
+      "anmeldung": true,
+      "rollen": [],
+      "zeitlimit_ms": 30000,
+      "fehler": [
+        "eingabe.ungueltig",
+        "berechtigung.verweigert",
+        "datenbank.fehler",
+        "anwendung.fehler"
+      ]
+    },
+    {
+      "name": "Melden",
+      "parameter": [
+        {
+          "name": "token",
+          "typ": {
+            "art": "schrift"
+          },
+          "optional": false
+        },
+        {
+          "name": "kennung",
+          "typ": {
+            "art": "schrift"
+          },
+          "optional": false
+        },
+        {
+          "name": "temperatur",
+          "typ": {
+            "art": "ganzzahl"
+          },
+          "optional": false
+        },
+        {
+          "name": "schwingung",
+          "typ": {
+            "art": "ganzzahl"
+          },
+          "optional": false
+        },
+        {
+          "name": "zeitpunkt",
+          "typ": {
+            "art": "schrift"
+          },
+          "optional": false
+        }
+      ],
+      "ergebnis": {
+        "art": "wahrheitswert"
+      },
+      "anmeldung": false,
+      "rollen": [],
+      "zeitlimit_ms": 30000,
+      "fehler": [
+        "eingabe.ungueltig",
+        "berechtigung.verweigert",
+        "datenbank.fehler",
+        "anwendung.fehler"
+      ]
+    }
+  ],
+  "strukturen": [
+    {
+      "name": "Benutzer",
+      "felder": [
+        {
+          "name": "kennung",
+          "typ": {
+            "art": "schrift"
+          },
+          "optional": false
+        },
+        {
+          "name": "anzeigename",
+          "typ": {
+            "art": "schrift"
+          },
+          "optional": false
+        },
+        {
+          "name": "kennwortstreu",
+          "typ": {
+            "art": "schrift"
+          },
+          "optional": false
+        },
+        {
+          "name": "rolle",
+          "typ": {
+            "art": "schrift"
+          },
+          "optional": false
+        }
+      ]
+    },
+    {
+      "name": "Gerät",
+      "felder": [
+        {
+          "name": "kennung",
+          "typ": {
+            "art": "schrift"
+          },
+          "optional": false
+        },
+        {
+          "name": "name",
+          "typ": {
+            "art": "schrift"
+          },
+          "optional": false
+        },
+        {
+          "name": "token",
+          "typ": {
+            "art": "schrift"
+          },
+          "optional": false
+        },
+        {
+          "name": "temperaturgrenze",
+          "typ": {
+            "art": "ganzzahl"
+          },
+          "optional": false
+        },
+        {
+          "name": "schwingungsgrenze",
+          "typ": {
+            "art": "ganzzahl"
+          },
+          "optional": false
+        }
+      ]
+    },
+    {
+      "name": "Messwert",
+      "felder": [
+        {
+          "name": "kennung",
+          "typ": {
+            "art": "schrift"
+          },
+          "optional": false
+        },
+        {
+          "name": "gerät",
+          "typ": {
+            "art": "schrift"
+          },
+          "optional": false
+        },
+        {
+          "name": "temperatur",
+          "typ": {
+            "art": "ganzzahl"
+          },
+          "optional": false
+        },
+        {
+          "name": "schwingung",
+          "typ": {
+            "art": "ganzzahl"
+          },
+          "optional": false
+        },
+        {
+          "name": "zeitpunkt",
+          "typ": {
+            "art": "schrift"
+          },
+          "optional": false
+        },
+        {
+          "name": "alarm",
+          "typ": {
+            "art": "wahrheitswert"
+          },
+          "optional": false
+        }
+      ]
+    }
+  ]
+}
