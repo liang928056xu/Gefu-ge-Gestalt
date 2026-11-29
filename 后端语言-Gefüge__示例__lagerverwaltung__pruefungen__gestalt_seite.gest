@@ -1,0 +1,7 @@
+ansicht Prüfseite:
+    titel ← „Gestalt-Prüfseite“
+    größe ← 640 × 420
+    hintergrund ← farbe(250; 251; 253)
+    schrift:
+        inhalt ← „Native Rasterung ohne Browser“
+        schriftgröße ← 20

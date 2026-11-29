@@ -1,0 +1,11 @@
+werk Dateiprüfung {
+    beginn {
+        wert pfad :: Schrift := „/tmp/gefuege-datei-pruefung.txt“
+        datei_schreiben[pfad; „Zeile 1\nZeile 2“]
+        wert inhalt :: Schrift := datei_lesen[pfad]
+        ausgeben inhalt
+        ausgeben datei_existiert[pfad]
+        ausgeben datei_löschen[pfad]
+        ausgeben datei_existiert[pfad]
+    }
+}

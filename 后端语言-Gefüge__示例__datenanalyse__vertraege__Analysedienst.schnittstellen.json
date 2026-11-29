@@ -1,0 +1,161 @@
+{
+  "vertragsversion": 1,
+  "protokollversion": 1,
+  "name": "Analysedienst",
+  "zugang": [
+    {
+      "name": "Anmelden",
+      "parameter": [
+        {
+          "name": "benutzer",
+          "typ": {
+            "art": "schrift"
+          },
+          "optional": false
+        },
+        {
+          "name": "kennwort",
+          "typ": {
+            "art": "schrift"
+          },
+          "optional": false
+        }
+      ],
+      "ergebnis": {
+        "art": "schrift"
+      },
+      "anmeldung": false,
+      "rollen": [],
+      "zeitlimit_ms": 30000,
+      "fehler": [
+        "eingabe.ungueltig",
+        "berechtigung.verweigert",
+        "datenbank.fehler",
+        "anwendung.fehler"
+      ]
+    },
+    {
+      "name": "Punkte",
+      "parameter": [
+        {
+          "name": "serie",
+          "typ": {
+            "art": "schrift"
+          },
+          "optional": false
+        }
+      ],
+      "ergebnis": {
+        "art": "folge",
+        "element": {
+          "art": "struktur",
+          "name": "Messpunkt"
+        }
+      },
+      "anmeldung": true,
+      "rollen": [],
+      "zeitlimit_ms": 30000,
+      "fehler": [
+        "eingabe.ungueltig",
+        "berechtigung.verweigert",
+        "datenbank.fehler",
+        "anwendung.fehler"
+      ]
+    },
+    {
+      "name": "Kennzahlen",
+      "parameter": [
+        {
+          "name": "serie",
+          "typ": {
+            "art": "schrift"
+          },
+          "optional": false
+        }
+      ],
+      "ergebnis": {
+        "art": "folge",
+        "element": {
+          "art": "dezimalzahl"
+        }
+      },
+      "anmeldung": true,
+      "rollen": [],
+      "zeitlimit_ms": 30000,
+      "fehler": [
+        "eingabe.ungueltig",
+        "berechtigung.verweigert",
+        "datenbank.fehler",
+        "anwendung.fehler"
+      ]
+    }
+  ],
+  "strukturen": [
+    {
+      "name": "Benutzer",
+      "felder": [
+        {
+          "name": "kennung",
+          "typ": {
+            "art": "schrift"
+          },
+          "optional": false
+        },
+        {
+          "name": "anzeigename",
+          "typ": {
+            "art": "schrift"
+          },
+          "optional": false
+        },
+        {
+          "name": "kennwortstreu",
+          "typ": {
+            "art": "schrift"
+          },
+          "optional": false
+        },
+        {
+          "name": "rolle",
+          "typ": {
+            "art": "schrift"
+          },
+          "optional": false
+        }
+      ]
+    },
+    {
+      "name": "Messpunkt",
+      "felder": [
+        {
+          "name": "kennung",
+          "typ": {
+            "art": "schrift"
+          },
+          "optional": false
+        },
+        {
+          "name": "serie",
+          "typ": {
+            "art": "schrift"
+          },
+          "optional": false
+        },
+        {
+          "name": "x",
+          "typ": {
+            "art": "dezimalzahl"
+          },
+          "optional": false
+        },
+        {
+          "name": "y",
+          "typ": {
+            "art": "dezimalzahl"
+          },
+          "optional": false
+        }
+      ]
+    }
+  ]
+}

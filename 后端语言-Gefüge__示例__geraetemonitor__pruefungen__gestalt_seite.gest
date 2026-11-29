@@ -1,0 +1,6 @@
+ansicht Prüfseite:
+    titel ← „Gerätemonitor — Prüfseite“
+    größe ← 800 × 600
+    schrift:
+        inhalt ← „Native Prüfseite des Gerätemonitors“
+        schriftgröße ← 20

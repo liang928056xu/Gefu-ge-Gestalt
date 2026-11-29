@@ -1,0 +1,55 @@
+# Gefüge C — reiner C11-Bau. Keine Hostsprache, kein Hostskript im Betrieb.
+CC      ?= cc
+CFLAGS  ?= -std=gnu11 -O2 -Wall -Wextra
+LDLIBS  ?= -lm
+
+BIN      := gefuege-c
+APP      := Gefüge C.app
+GUI      :=
+FRAMEWORKS :=
+ifeq ($(shell uname -s),Darwin)
+GUI      := gefuege-gui
+FRAMEWORKS := -framework Cocoa
+endif
+
+QUELLEN  := $(filter-out quelle/fenster.c,$(wildcard quelle/*.c))
+OBJEKTE  := $(patsubst quelle/%.c,bau/%.o,$(QUELLEN))
+
+.PHONY: all app install clean test
+
+all: $(BIN) $(GUI)
+
+$(BIN): $(OBJEKTE)
+	$(CC) $(CFLAGS) -o $@ $(OBJEKTE) $(LDLIBS)
+
+$(GUI): bau/fenster.o
+	$(CC) $(CFLAGS) -o $@ bau/fenster.o $(FRAMEWORKS)
+
+bau/%.o: quelle/%.c quelle/gefuege.h
+	@mkdir -p bau
+	$(CC) $(CFLAGS) -c $< -o $@
+
+app: $(BIN) $(GUI)
+	@mkdir -p "$(APP)/Contents/MacOS"
+	cp app/Info.plist "$(APP)/Contents/Info.plist"
+	cp $(BIN) "$(APP)/Contents/MacOS/$(BIN)"
+	chmod +x "$(APP)/Contents/MacOS/$(BIN)"
+ifneq ($(GUI),)
+	cp $(GUI) "$(APP)/Contents/MacOS/$(GUI)"
+	chmod +x "$(APP)/Contents/MacOS/$(GUI)"
+endif
+
+# Legt die doppelklickbare Fassung und das nackte Programm im Projektstamm ab.
+install: app
+	cp $(BIN) ../../../可执行程序/gefuege-c
+	rm -rf "../../../可执行程序/Gefüge C.app"
+	cp -R "$(APP)" "../../../可执行程序/Gefüge C.app"
+
+test: $(BIN)
+	@set -e; \
+	for datei in ../../../示例/lagerverwaltung/pruefungen/*.gef; do \
+		echo "== $$datei"; ./$(BIN) "$$datei"; \
+	done
+
+clean:
+	rm -rf bau $(BIN) $(GUI) "$(APP)"

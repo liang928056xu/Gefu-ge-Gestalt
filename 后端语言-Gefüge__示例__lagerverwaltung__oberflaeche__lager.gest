@@ -1,0 +1,287 @@
+ansicht Lager:
+    titel ← „Lagerverwaltung“
+    größe ← 1180 × 900
+    hintergrund ← farbe(242; 245; 249)
+    gestaltung ← „../gestaltung/erscheinung.gest“
+
+    zustand sitzung :: Schrift ← „“
+    zustand benutzer :: Schrift ← „“
+    zustand kennwort :: Schrift ← „“
+    zustand suchwort :: Schrift ← „“
+    zustand fehler :: Schrift ← „“
+    zustand waren :: Folge[Ware] ← []
+    zustand kennzahlen :: Folge[Ganzzahl] ← [0; 0; 0; 0]
+    zustand neu_nummer :: Schrift ← „“
+    zustand neu_bezeichnung :: Schrift ← „“
+    zustand neu_bestand :: Ganzzahl ← 0
+    zustand neu_mindest :: Ganzzahl ← 0
+    zustand neu_preis :: Dezimalzahl ← 0,00
+
+    bei start:
+        setze fehler ← „“
+
+    wenn sitzung = „“:
+        karte Anmeldung:
+            titel ← „Anmeldung“
+            breite ← 520
+            ausrichtung ← „mitte“
+            außenraum ← 44
+            stil ← „Karte“
+            senkrecht:
+                abstand ← 12
+                schrift:
+                    inhalt ← „Lagerverwaltung“
+                    schriftgröße ← 26
+                    gewicht ← 700
+                schrift:
+                    inhalt ← „Bitte melden Sie sich mit einem gültigen Konto an.“
+                    schriftgröße ← 14
+                    vordergrund ← farbe(95; 104; 120)
+                eingabe Benutzer:
+                    platzhalter ← „Benutzerkennung“
+                    wert ↔ benutzer
+                    stil ← „Eingabefeld“
+                kennwort Kennwort:
+                    platzhalter ← „Kennwort“
+                    wert ↔ kennwort
+                    stil ← „Eingabefeld“
+                taste Anmelden:
+                    inhalt ← „Anmelden“
+                    breite ← 180
+                    stil ← „Haupttaste“
+                    bei drücken:
+                        setze fehler ← „“
+                        anfordern Lagerdienst.Anmelden
+                            mit benutzer ← benutzer
+                            mit kennwort ← kennwort
+                            empfangen → sitzung
+                            danach:
+                                anfordern Lagerdienst.Warenliste
+                                    mit suchwort ← suchwort
+                                    empfangen → waren
+                                    bei fehler → fehler
+                                anfordern Lagerdienst.Kennzahlen
+                                    empfangen → kennzahlen
+                                    bei fehler → fehler
+                            bei fehler → fehler
+                schrift:
+                    inhalt ← fehler
+                    vordergrund ← farbe(180; 40; 50)
+                    schriftgröße ← 14
+    sonst:
+        senkrecht:
+            innenraum ← 24
+            abstand ← 16
+            waagerecht Kopf:
+                abstand ← 12
+                schrift Titel:
+                    inhalt ← „Lagerbestand“
+                    schriftgröße ← 28
+                    gewicht ← 700
+                    breite ← 460
+                taste Aktualisieren:
+                    inhalt ← „Aktualisieren“
+                    breite ← 150
+                    stil ← „NebenTaste“
+                    bei drücken:
+                        setze fehler ← „“
+                        anfordern Lagerdienst.Warenliste
+                            mit suchwort ← suchwort
+                            empfangen → waren
+                            bei fehler → fehler
+                        anfordern Lagerdienst.Kennzahlen
+                            empfangen → kennzahlen
+                            bei fehler → fehler
+                taste Bericht:
+                    inhalt ← „Bericht“
+                    breite ← 110
+                    stil ← „NebenTaste“
+                    bei drücken:
+                        wechseln Bericht mit sitzung ← sitzung
+                taste Abmelden:
+                    inhalt ← „Abmelden“
+                    breite ← 120
+                    stil ← „NebenTaste“
+                    bei drücken:
+                        anfordern Lagerdienst.Abmelden
+                            bei fehler → fehler
+                        setze sitzung ← „“
+                        setze waren ← []
+                        setze kennzahlen ← [0; 0; 0; 0]
+            waagerecht Kennzahlen:
+                abstand ← 12
+                karte Anzahl:
+                    breite ← 250
+                    titel ← „Artikel“
+                    schrift:
+                        inhalt ← text(kennzahlen[0])
+                        schriftgröße ← 24
+                        gewicht ← 700
+                karte Bestand:
+                    breite ← 250
+                    titel ← „Stück gesamt“
+                    schrift:
+                        inhalt ← text(kennzahlen[1])
+                        schriftgröße ← 24
+                        gewicht ← 700
+                karte Wert:
+                    breite ← 250
+                    titel ← „Lagerwert“
+                    schrift:
+                        inhalt ← text(dezimal(kennzahlen[2]) / 100)
+                        schriftgröße ← 24
+                        gewicht ← 700
+                karte Warnungen:
+                    breite ← 250
+                    titel ← „Unter Mindestbestand“
+                    schrift:
+                        inhalt ← text(kennzahlen[3])
+                        schriftgröße ← 24
+                        gewicht ← 700
+            waagerecht Suche:
+                abstand ← 10
+                eingabe Suchfeld:
+                    platzhalter ← „Artikelnummer oder Bezeichnung“
+                    wert ↔ suchwort
+                    breite ← 500
+                    stil ← „Eingabefeld“
+                    bei absenden:
+                        anfordern Lagerdienst.Warenliste
+                            mit suchwort ← suchwort
+                            empfangen → waren
+                            bei fehler → fehler
+                taste Suchen:
+                    inhalt ← „Suchen“
+                    breite ← 120
+                    stil ← „Haupttaste“
+                    bei drücken:
+                        anfordern Lagerdienst.Warenliste
+                            mit suchwort ← suchwort
+                            empfangen → waren
+                            bei fehler → fehler
+            waagerecht Hauptbereich:
+                abstand ← 16
+                tabelle Bestand:
+                    breite ← 720
+                    höhe ← 320
+                    spalten ← [„Nummer“; „Bezeichnung“; „Bestand“; „Mindest“; „Preis“]
+                    felder ← [„nummer“; „bezeichnung“; „bestand“; „mindestbestand“; „preis“]
+                    breiten ← [120; 280; 90; 90; 100]
+                    zeilen ← waren
+                    stil ← „Tabelle“
+                karte Diagramm:
+                    breite ← 360
+                    höhe ← 320
+                    titel ← „Bestand nach Artikel“
+                    diagramm Bestandsbild:
+                        art ← „saeule“
+                        daten ← waren
+                        kategorie ← „bezeichnung“
+                        wertfeld ← „bestand“
+                        breite ← 320
+                        höhe ← 240
+            karte Neuanlage:
+                titel ← „Neue Ware anlegen“
+                stil ← „Karte“
+                raster:
+                    spalten ← 4
+                    abstand ← 10
+                    eingabe Nummer:
+                        platzhalter ← „Nummer“
+                        wert ↔ neu_nummer
+                        stil ← „Eingabefeld“
+                    eingabe Bezeichnung:
+                        platzhalter ← „Bezeichnung“
+                        wert ↔ neu_bezeichnung
+                        stil ← „Eingabefeld“
+                    zahl Bestand:
+                        platzhalter ← „Bestand“
+                        wert ↔ neu_bestand
+                        stil ← „Eingabefeld“
+                    zahl Mindest:
+                        platzhalter ← „Mindestbestand“
+                        wert ↔ neu_mindest
+                        stil ← „Eingabefeld“
+                    zahl Preis:
+                        platzhalter ← „Preis (z. B. 4,85)“
+                        wert ↔ neu_preis
+                        stil ← „Eingabefeld“
+                    taste Anlegen:
+                        inhalt ← „Ware anlegen“
+                        stil ← „Haupttaste“
+                        bei drücken:
+                            setze fehler ← „“
+                            anfordern Lagerdienst.WareAnlegen
+                                mit nummer ← neu_nummer
+                                mit bezeichnung ← neu_bezeichnung
+                                mit bestand ← neu_bestand
+                                mit mindestbestand ← neu_mindest
+                                mit preis ← neu_preis
+                                bei fehler → fehler
+                                danach:
+                                    setze neu_nummer ← „“
+                                    setze neu_bezeichnung ← „“
+                                    setze neu_bestand ← 0
+                                    setze neu_mindest ← 0
+                                    setze neu_preis ← 0,00
+                                    anfordern Lagerdienst.Warenliste
+                                        mit suchwort ← suchwort
+                                        empfangen → waren
+                                        bei fehler → fehler
+                                    anfordern Lagerdienst.Kennzahlen
+                                        empfangen → kennzahlen
+                                        bei fehler → fehler
+            schrift:
+                inhalt ← fehler
+                vordergrund ← farbe(180; 40; 50)
+                schriftgröße ← 14
+
+ansicht Bericht:
+    titel ← „Lagerbericht“
+    größe ← 1180 × 900
+    hintergrund ← farbe(242; 245; 249)
+    gestaltung ← „../gestaltung/erscheinung.gest“
+
+    zustand sitzung :: Schrift ← „“
+    zustand waren :: Folge[Ware] ← []
+    zustand fehler :: Schrift ← „“
+
+    bei start:
+        anfordern Lagerdienst.Warenliste
+            mit suchwort ← „“
+            empfangen → waren
+            bei fehler → fehler
+
+    senkrecht:
+        innenraum ← 24
+        abstand ← 16
+        waagerecht Kopf:
+            abstand ← 12
+            schrift:
+                inhalt ← „Lagerbericht“
+                schriftgröße ← 28
+                gewicht ← 700
+                breite ← 700
+            taste Zurück:
+                inhalt ← „Zurück zur Verwaltung“
+                breite ← 220
+                stil ← „NebenTaste“
+                bei drücken:
+                    wechseln Lager mit sitzung ← sitzung
+        tabelle Bestand:
+            höhe ← 280
+            spalten ← [„Nummer“; „Bezeichnung“; „Bestand“; „Mindest“; „Preis“]
+            felder ← [„nummer“; „bezeichnung“; „bestand“; „mindestbestand“; „preis“]
+            breiten ← [140; 520; 120; 120; 130]
+            zeilen ← waren
+            stil ← „Tabelle“
+        diagramm Verlauf:
+            art ← „balken“
+            daten ← waren
+            kategorie ← „bezeichnung“
+            wertfeld ← „bestand“
+            titel ← „Bestand je Artikel“
+            höhe ← 220
+        schrift:
+            inhalt ← fehler
+            vordergrund ← farbe(180; 40; 50)
