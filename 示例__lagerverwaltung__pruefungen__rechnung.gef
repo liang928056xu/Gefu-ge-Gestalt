@@ -1,0 +1,11 @@
+werk Rechnungsprüfung {
+    beginn {
+        wert menge :: Ganzzahl := 6
+        wert preis :: Dezimalzahl := 6,25
+        ausgeben menge * preis
+        wert summe :: Dezimalzahl := preis * 2
+        wenn summe <> 12,50 {
+            wirf „Dezimalrechnung ist falsch.“
+        }
+    }
+}

@@ -1,0 +1,12 @@
+// Werkstatt-Manifest. Dies ist gültiger Gefüge-Quelltext und zugleich die
+// einzige Stelle, an der Projektmetadaten gepflegt werden.
+werk Vorhaben {
+    beginn {
+        wert name :: Schrift := „Lagerverwaltung“
+        wert version :: Schrift := „0.1.0“
+        wert dienst :: Schrift := „Lagerdienst“
+        wert datenbank :: Schrift := „daten/lager.db“
+        wert adresse :: Schrift := „127.0.0.1:7878“
+        wert startseite :: Schrift := „oberflaeche/lager.gest“
+    }
+}

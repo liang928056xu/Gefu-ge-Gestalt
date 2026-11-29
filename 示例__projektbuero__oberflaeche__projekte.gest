@@ -1,0 +1,204 @@
+ansicht Projektbüro:
+    titel ← „Projektbüro“
+    größe ← 1180 × 1000
+    hintergrund ← farbe(242; 245; 249)
+    gestaltung ← „../gestaltung/erscheinung.gest“
+
+    zustand sitzung :: Schrift ← „“
+    zustand benutzer :: Schrift ← „“
+    zustand kennwort :: Schrift ← „“
+    zustand fehler :: Schrift ← „“
+    zustand projekte :: Folge[Projekt] ← []
+    zustand aufgaben :: Folge[Aufgabe] ← []
+    zustand aufgabe_kennung :: Schrift ← „“
+    zustand aufgabe_status :: Schrift ← „“
+    zustand aufgabe_fortschritt :: Ganzzahl ← 0
+    zustand aufgabe_version :: Ganzzahl ← 0
+    zustand neu_kennung :: Schrift ← „“
+    zustand neu_titel :: Schrift ← „“
+    zustand neu_verantwortlich :: Schrift ← „“
+    zustand neu_start :: Schrift ← „2026-12-01“
+    zustand neu_endet :: Schrift ← „2026-12-15“
+
+    wenn sitzung = „“:
+        karte Anmeldung:
+            titel ← „Anmeldung Projektbüro“
+            breite ← 520
+            ausrichtung ← „mitte“
+            stil ← „Karte“
+            senkrecht:
+                abstand ← 12
+                schrift:
+                    inhalt ← „Projektbüro“
+                    schriftgröße ← 26
+                    gewicht ← 700
+                eingabe Benutzer:
+                    platzhalter ← „Benutzerkennung“
+                    wert ↔ benutzer
+                kennwort Kennwort:
+                    platzhalter ← „Kennwort“
+                    wert ↔ kennwort
+                taste Anmelden:
+                    inhalt ← „Anmelden“
+                    breite ← 180
+                    stil ← „Haupttaste“
+                    bei drücken:
+                        setze fehler ← „“
+                        anfordern Projektdienst.Anmelden
+                            mit benutzer ← benutzer
+                            mit kennwort ← kennwort
+                            empfangen → sitzung
+                            danach:
+                                anfordern Projektdienst.Projekte
+                                    empfangen → projekte
+                                    bei fehler → fehler
+                                anfordern Projektdienst.Aufgaben
+                                    mit projekt ← „P-1“
+                                    empfangen → aufgaben
+                                    bei fehler → fehler
+                            bei fehler → fehler
+                schrift:
+                    inhalt ← fehler
+                    vordergrund ← farbe(180; 40; 50)
+    sonst:
+        senkrecht:
+            innenraum ← 22
+            abstand ← 12
+            waagerecht Kopf:
+                abstand ← 10
+                schrift:
+                    inhalt ← „Projektbüro — Produktstart“
+                    schriftgröße ← 27
+                    gewicht ← 700
+                    breite ← 700
+                taste Aktualisieren:
+                    inhalt ← „Aktualisieren“
+                    breite ← 150
+                    stil ← „NebenTaste“
+                    bei drücken:
+                        setze fehler ← „“
+                        anfordern Projektdienst.Aufgaben
+                            mit projekt ← „P-1“
+                            empfangen → aufgaben
+                            bei fehler → fehler
+                taste Abmelden:
+                    inhalt ← „Abmelden“
+                    breite ← 120
+                    stil ← „NebenTaste“
+                    bei drücken:
+                        setze sitzung ← „“
+                        setze aufgaben ← []
+            tabelle Projekte:
+                höhe ← 100
+                spalten ← [„Projekt“; „Name“; „Leitung“; „Status“; „Version“]
+                felder ← [„kennung“; „name“; „leitung“; „status“; „version“]
+                zeilen ← projekte
+            tabelle Aufgaben:
+                höhe ← 230
+                spalten ← [„Kennung“; „Titel“; „Verantwortlich“; „Status“; „Fortschritt“; „Version“]
+                felder ← [„kennung“; „titel“; „verantwortlich“; „status“; „fortschritt“; „version“]
+                breiten ← [120; 300; 160; 160; 120; 100]
+                zeilen ← aufgaben
+            diagramm Zeitplan:
+                art ← „gantt“
+                daten ← aufgaben
+                kategorie ← „titel“
+                wertfeld ← „fortschritt“
+                titel ← „Zeitplan“
+                höhe ← 230
+            waagerecht Formulare:
+                abstand ← 12
+                karte Aktualisieren:
+                    breite ← 540
+                    titel ← „Aufgabe aktualisieren“
+                    stil ← „Karte“
+                    raster:
+                        spalten ← 2
+                        abstand ← 8
+                        eingabe Kennung:
+                            platzhalter ← „Aufgabenkennung“
+                            wert ↔ aufgabe_kennung
+                        eingabe Status:
+                            platzhalter ← „Offen / In Arbeit / Prüfung“
+                            wert ↔ aufgabe_status
+                        zahl Fortschritt:
+                            platzhalter ← „0–100“
+                            wert ↔ aufgabe_fortschritt
+                        zahl Version:
+                            platzhalter ← „erwartete Version“
+                            wert ↔ aufgabe_version
+                        taste Speichern:
+                            inhalt ← „Status speichern“
+                            stil ← „Haupttaste“
+                            bei drücken:
+                                setze fehler ← „“
+                                anfordern Projektdienst.AufgabeAktualisieren
+                                    mit kennung ← aufgabe_kennung
+                                    mit status ← aufgabe_status
+                                    mit fortschritt ← aufgabe_fortschritt
+                                    mit erwartete_version ← aufgabe_version
+                                    bei fehler → fehler
+                                    danach:
+                                        anfordern Projektdienst.Aufgaben
+                                            mit projekt ← „P-1“
+                                            empfangen → aufgaben
+                                            bei fehler → fehler
+                        taste Freigeben:
+                            inhalt ← „Freigeben“
+                            stil ← „NebenTaste“
+                            bei drücken:
+                                setze fehler ← „“
+                                anfordern Projektdienst.AufgabeFreigeben
+                                    mit kennung ← aufgabe_kennung
+                                    mit erwartete_version ← aufgabe_version
+                                    bei fehler → fehler
+                                    danach:
+                                        anfordern Projektdienst.Aufgaben
+                                            mit projekt ← „P-1“
+                                            empfangen → aufgaben
+                                            bei fehler → fehler
+                karte Anlegen:
+                    breite ← 540
+                    titel ← „Neue Aufgabe“
+                    stil ← „Karte“
+                    raster:
+                        spalten ← 2
+                        abstand ← 8
+                        eingabe Kennung:
+                            platzhalter ← „z. B. A-4“
+                            wert ↔ neu_kennung
+                        eingabe Titel:
+                            platzhalter ← „Titel“
+                            wert ↔ neu_titel
+                        eingabe Verantwortlich:
+                            platzhalter ← „Benutzer“
+                            wert ↔ neu_verantwortlich
+                        eingabe Start:
+                            platzhalter ← „JJJJ-MM-TT“
+                            wert ↔ neu_start
+                        eingabe Ende:
+                            platzhalter ← „JJJJ-MM-TT“
+                            wert ↔ neu_endet
+                        taste Anlegen:
+                            inhalt ← „Aufgabe anlegen“
+                            stil ← „Haupttaste“
+                            bei drücken:
+                                setze fehler ← „“
+                                anfordern Projektdienst.AufgabeAnlegen
+                                    mit kennung ← neu_kennung
+                                    mit projekt ← „P-1“
+                                    mit titel ← neu_titel
+                                    mit verantwortlich ← neu_verantwortlich
+                                    mit start ← neu_start
+                                    mit endet ← neu_endet
+                                    bei fehler → fehler
+                                    danach:
+                                        setze neu_kennung ← „“
+                                        setze neu_titel ← „“
+                                        anfordern Projektdienst.Aufgaben
+                                            mit projekt ← „P-1“
+                                            empfangen → aufgaben
+                                            bei fehler → fehler
+            schrift:
+                inhalt ← fehler
+                vordergrund ← farbe(180; 40; 50)

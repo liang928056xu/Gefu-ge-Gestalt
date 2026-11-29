@@ -1,0 +1,58 @@
+zustandswerk Auftrag {
+    zustand Neu {
+        nummer :: Schrift
+        menge :: Ganzzahl
+        notiz :: Schrift
+    }
+    zustand Geprüft {
+        nummer :: Schrift
+        menge :: Ganzzahl
+        notiz :: Schrift
+    }
+    zustand Freigegeben {
+        nummer :: Schrift
+        menge :: Ganzzahl
+        notiz :: Schrift
+    }
+    anfang Neu
+    ende Freigegeben
+    wechsel Neu -> Geprüft {
+        voraussetzung prüfbar
+        ausführen protokolliere_neu
+    }
+    wechsel Geprüft -> Freigegeben {
+        voraussetzung freigebbar
+        ausführen protokolliere_geprüft
+    }
+}
+
+verfahren prüfbar [a :: Auftrag@Neu] ergibt Wahrheitswert {
+    ergebnis a.menge > 0
+}
+
+verfahren freigebbar [a :: Auftrag@Geprüft] ergibt Wahrheitswert {
+    ergebnis a.menge <= 100
+}
+
+verfahren protokolliere_neu [a :: Auftrag@Neu] {
+    ausgeben „Neu -> Geprüft: “ + a.nummer
+}
+
+verfahren protokolliere_geprüft [a :: Auftrag@Geprüft] {
+    ausgeben „Geprüft -> Freigegeben: “ + a.nummer
+}
+
+werk Haupt {
+    beginn {
+        wert a :: Auftrag@Neu := Auftrag@Neu {
+            nummer: „A-1“,
+            menge: 5,
+            notiz: „Test“
+        }
+        ausgeben a.nummer
+        überführen a nach Geprüft
+        ausgeben a.menge
+        überführen a nach Freigegeben
+        ausgeben a.notiz
+    }
+}
