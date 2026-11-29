@@ -1,0 +1,41 @@
+# Typisierte Gestaltungsvorlagen; eigene Syntax, keine Web-Stylesheets.
+
+gestaltung Haupttaste:
+    normal:
+        hintergrund ← farbe(35; 94; 170)
+        vordergrund ← farbe(255; 255; 255)
+        rundung ← 8
+        innenraum ← 12
+        schriftgröße ← 15
+    bei zeigerkontakt:
+        hintergrund ← farbe(28; 78; 145)
+    bei gesperrt:
+        hintergrund ← farbe(180; 185; 192)
+
+gestaltung NebenTaste:
+    normal:
+        hintergrund ← farbe(232; 236; 243)
+        vordergrund ← farbe(38; 46; 60)
+        rundung ← 8
+        innenraum ← 12
+    bei zeigerkontakt:
+        hintergrund ← farbe(218; 224; 234)
+
+gestaltung Eingabefeld:
+    normal:
+        hintergrund ← farbe(255; 255; 255)
+        vordergrund ← farbe(30; 37; 48)
+        rundung ← 8
+    bei fokus:
+
+gestaltung Karte:
+    normal:
+        hintergrund ← farbe(255; 255; 255)
+        rundung ← 12
+        innenraum ← 18
+
+gestaltung Tabelle:
+    normal:
+        hintergrund ← farbe(255; 255; 255)
+        vordergrund ← farbe(30; 37; 48)
+        rundung ← 10

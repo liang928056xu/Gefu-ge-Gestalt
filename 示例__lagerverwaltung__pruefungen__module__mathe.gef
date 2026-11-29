@@ -1,0 +1,3 @@
+verfahren Quadrat [x :: Ganzzahl] ergibt Ganzzahl {
+    ergebnis x * x
+}

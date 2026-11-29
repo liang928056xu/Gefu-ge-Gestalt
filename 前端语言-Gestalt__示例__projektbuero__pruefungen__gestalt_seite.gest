@@ -1,0 +1,6 @@
+ansicht Prüfseite:
+    titel ← „Projektbüro — Prüfseite“
+    größe ← 800 × 600
+    schrift:
+        inhalt ← „Native Prüfseite des Projektbüros“
+        schriftgröße ← 20

@@ -1,0 +1,11 @@
+// Werkstatt-Manifest des Projektbüros.
+werk Vorhaben {
+    beginn {
+        wert name :: Schrift := „Projektbüro“
+        wert version :: Schrift := „0.1.0“
+        wert dienst :: Schrift := „Projektdienst“
+        wert datenbank :: Schrift := „daten/projekte.db“
+        wert adresse :: Schrift := „127.0.0.1:7882“
+        wert startseite :: Schrift := „oberflaeche/projekte.gest“
+    }
+}

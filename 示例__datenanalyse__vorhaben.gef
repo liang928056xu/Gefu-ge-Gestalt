@@ -1,0 +1,11 @@
+// Werkstatt-Manifest der Datenanalyse.
+werk Vorhaben {
+    beginn {
+        wert name :: Schrift := „Datenanalyse“
+        wert version :: Schrift := „0.1.0“
+        wert dienst :: Schrift := „Analysedienst“
+        wert datenbank :: Schrift := „daten/analyse.db“
+        wert adresse :: Schrift := „127.0.0.1:7881“
+        wert startseite :: Schrift := „oberflaeche/analyse.gest“
+    }
+}

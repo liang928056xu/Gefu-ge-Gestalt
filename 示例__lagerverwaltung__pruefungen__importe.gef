@@ -1,0 +1,7 @@
+importiere „module/mathe.gef“ als Mathe
+
+werk Importprüfung {
+    beginn {
+        ausgeben Quadrat[9]
+    }
+}

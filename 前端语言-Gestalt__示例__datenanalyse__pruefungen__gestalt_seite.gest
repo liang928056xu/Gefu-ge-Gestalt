@@ -1,0 +1,6 @@
+ansicht Prüfseite:
+    titel ← „Datenanalyse — Prüfseite“
+    größe ← 800 × 600
+    schrift:
+        inhalt ← „Native Prüfseite der Datenanalyse“
+        schriftgröße ← 20

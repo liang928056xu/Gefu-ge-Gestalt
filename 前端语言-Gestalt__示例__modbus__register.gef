@@ -1,0 +1,12 @@
+// Modbus-TCP-Beispiel: drei Halteregister lesen und eines schreiben.
+// Erwartet einen Modbus-TCP-Server auf 127.0.0.1:1502.
+werk ModbusBeispiel {
+    beginn {
+        wert werte :: Folge[Ganzzahl] := modbus_lesen[„127.0.0.1:1502“; 1; 0; 3]
+        für eintrag in werte {
+            ausgeben eintrag
+        }
+        modbus_schreiben[„127.0.0.1:1502“; 1; 10; [100; 200]]
+        ausgeben „geschrieben“
+    }
+}

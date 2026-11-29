@@ -1,0 +1,178 @@
+// Lagerverwaltung — Geschäftslogik, Datenmodell, Rechte und Dienst.
+// Dieses Programm enthält keine UI-Deklaration und kein SQL.
+
+tabelle Benutzer {
+    kennung :: Schrift @schlüssel
+    anzeigename :: Schrift
+    kennwortstreu :: Schrift
+    rolle :: Schrift
+}
+
+tabelle Ware {
+    nummer :: Schrift @schlüssel
+    bezeichnung :: Schrift
+    bestand :: Ganzzahl
+    mindestbestand :: Ganzzahl
+    preis :: Dezimalzahl
+}
+
+schnittstelle Lagerdienst {
+    zugang Anmelden [benutzer :: Schrift; kennwort :: Schrift] ergibt Schrift
+    zugang Warenliste [suchwort :: Schrift] ergibt Folge[Ware] @anmeldung
+    zugang WareAnlegen [
+        nummer :: Schrift;
+        bezeichnung :: Schrift;
+        bestand :: Ganzzahl;
+        mindestbestand :: Ganzzahl;
+        preis :: Dezimalzahl
+    ] ergibt Ware @anmeldung @rolle: verwalter
+    zugang BestandBuchen [nummer :: Schrift; menge :: Ganzzahl] ergibt Ware @anmeldung
+    zugang Kennzahlen [] ergibt Folge[Ganzzahl] @anmeldung
+    zugang Abmelden [] ergibt Nichts @anmeldung
+}
+
+werk Initialisieren {
+    beginn {
+        wert konten :: Folge[Benutzer] := speicher_alle[Benutzer]
+        wenn länge[konten] = 0 {
+            wert verwalter :: Benutzer := Benutzer {
+                kennung: „admin“,
+                anzeigename: „Administrator“,
+                kennwortstreu: kennwort_hash[„gefuege2026“],
+                rolle: „verwalter“
+            }
+            speicher_anlegen[Benutzer; verwalter]
+            wert betrachter :: Benutzer := Benutzer {
+                kennung: „lager“,
+                anzeigename: „Lagerteam“,
+                kennwortstreu: kennwort_hash[„lager2026“],
+                rolle: „benutzer“
+            }
+            speicher_anlegen[Benutzer; betrachter]
+            ausgeben „Standardkonten angelegt.“
+        }
+
+        wert waren :: Folge[Ware] := speicher_alle[Ware]
+        wenn länge[waren] = 0 {
+            speicher_anlegen[Ware; Ware {
+                nummer: „A-1001“,
+                bezeichnung: „Schraube M6“,
+                bestand: 240,
+                mindestbestand: 80,
+                preis: 0,12
+            }]
+            speicher_anlegen[Ware; Ware {
+                nummer: „A-1002“,
+                bezeichnung: „Mutter M6“,
+                bestand: 35,
+                mindestbestand: 50,
+                preis: 0,09
+            }]
+            speicher_anlegen[Ware; Ware {
+                nummer: „B-2001“,
+                bezeichnung: „Kugellager 6203“,
+                bestand: 18,
+                mindestbestand: 20,
+                preis: 4,85
+            }]
+            speicher_anlegen[Ware; Ware {
+                nummer: „C-3001“,
+                bezeichnung: „Dichtring 20 mm“,
+                bestand: 420,
+                mindestbestand: 100,
+                preis: 1,20
+            }]
+            ausgeben „Beispielwaren angelegt.“
+        }
+    }
+}
+
+dienst Lagerdienst {
+
+    zugang Anmelden [benutzer :: Schrift; kennwort :: Schrift] ergibt Schrift {
+        wert treffer :: Folge[Benutzer] := speicher_suchen[Benutzer; benutzer]
+        wenn länge[treffer] = 0 {
+            wirf „Benutzer oder Kennwort ist falsch.“
+        }
+        wert konto :: Benutzer := treffer[0]
+        wenn nicht kennwort_prüfen[kennwort; konto.kennwortstreu] {
+            wirf „Benutzer oder Kennwort ist falsch.“
+        }
+        ergebnis sitzung_erzeugen[konto.kennung; konto.rolle]
+    }
+
+    zugang Warenliste [suchwort :: Schrift] ergibt Folge[Ware] @anmeldung {
+        ergebnis speicher_suchen[Ware; suchwort]
+    }
+
+    zugang WareAnlegen [
+        nummer :: Schrift;
+        bezeichnung :: Schrift;
+        bestand :: Ganzzahl;
+        mindestbestand :: Ganzzahl;
+        preis :: Dezimalzahl
+    ] ergibt Ware @anmeldung @rolle: verwalter {
+        wenn länge[nummer] = 0 {
+            wirf „Die Artikelnummer darf nicht leer sein.“
+        }
+        wenn länge[bezeichnung] = 0 {
+            wirf „Die Bezeichnung darf nicht leer sein.“
+        }
+        wenn bestand < 0 {
+            wirf „Der Bestand darf nicht negativ sein.“
+        }
+        wenn mindestbestand < 0 {
+            wirf „Der Mindestbestand darf nicht negativ sein.“
+        }
+        wenn preis < 0 {
+            wirf „Der Preis darf nicht negativ sein.“
+        }
+        ergebnis speicher_anlegen[Ware; Ware {
+            nummer: nummer,
+            bezeichnung: bezeichnung,
+            bestand: bestand,
+            mindestbestand: mindestbestand,
+            preis: preis
+        }]
+    }
+
+    zugang BestandBuchen [nummer :: Schrift; menge :: Ganzzahl] ergibt Ware @anmeldung {
+        wert treffer :: Folge[Ware] := speicher_suchen[Ware; nummer]
+        wenn länge[treffer] = 0 {
+            wirf „Die Ware wurde nicht gefunden.“
+        }
+        wert ware :: Ware := treffer[0]
+        wert neuer_bestand :: Ganzzahl := ware.bestand + menge
+        wenn neuer_bestand < 0 {
+            wirf „Der Bestand darf nicht negativ werden.“
+        }
+        ergebnis speicher_aktualisieren[Ware; Ware {
+            nummer: ware.nummer,
+            bezeichnung: ware.bezeichnung,
+            bestand: neuer_bestand,
+            mindestbestand: ware.mindestbestand,
+            preis: ware.preis
+        }]
+    }
+
+    zugang Kennzahlen [] ergibt Folge[Ganzzahl] @anmeldung {
+        wert alle :: Folge[Ware] := speicher_alle[Ware]
+        wert anzahl :: Ganzzahl := länge[alle]
+        wert gesamt :: Ganzzahl := 0
+        wert gesamt_wert :: Dezimalzahl := dezimal[0]
+        wert warnungen :: Ganzzahl := 0
+        für ware in alle {
+            setze gesamt := gesamt + ware.bestand
+            setze gesamt_wert := gesamt_wert + ware.preis * ware.bestand
+            wenn ware.bestand <= ware.mindestbestand {
+                setze warnungen := warnungen + 1
+            }
+        }
+        ergebnis [anzahl; gesamt; ganzzahl[gesamt_wert * dezimal[100]]; warnungen]
+    }
+
+    zugang Abmelden [] ergibt Nichts @anmeldung {
+        sitzung_abmelden[sitzung]
+        ergebnis nichts
+    }
+}

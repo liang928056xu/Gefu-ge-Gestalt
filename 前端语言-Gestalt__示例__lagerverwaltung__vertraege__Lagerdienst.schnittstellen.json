@@ -1,0 +1,263 @@
+{
+  "vertragsversion": 1,
+  "protokollversion": 1,
+  "name": "Lagerdienst",
+  "zugang": [
+    {
+      "name": "Anmelden",
+      "parameter": [
+        {
+          "name": "benutzer",
+          "typ": {
+            "art": "schrift"
+          },
+          "optional": false
+        },
+        {
+          "name": "kennwort",
+          "typ": {
+            "art": "schrift"
+          },
+          "optional": false
+        }
+      ],
+      "ergebnis": {
+        "art": "schrift"
+      },
+      "anmeldung": false,
+      "rollen": [],
+      "zeitlimit_ms": 30000,
+      "fehler": [
+        "eingabe.ungueltig",
+        "berechtigung.verweigert",
+        "datenbank.fehler",
+        "anwendung.fehler"
+      ]
+    },
+    {
+      "name": "Warenliste",
+      "parameter": [
+        {
+          "name": "suchwort",
+          "typ": {
+            "art": "schrift"
+          },
+          "optional": false
+        }
+      ],
+      "ergebnis": {
+        "art": "folge",
+        "element": {
+          "art": "struktur",
+          "name": "Ware"
+        }
+      },
+      "anmeldung": true,
+      "rollen": [],
+      "zeitlimit_ms": 30000,
+      "fehler": [
+        "eingabe.ungueltig",
+        "berechtigung.verweigert",
+        "datenbank.fehler",
+        "anwendung.fehler"
+      ]
+    },
+    {
+      "name": "WareAnlegen",
+      "parameter": [
+        {
+          "name": "nummer",
+          "typ": {
+            "art": "schrift"
+          },
+          "optional": false
+        },
+        {
+          "name": "bezeichnung",
+          "typ": {
+            "art": "schrift"
+          },
+          "optional": false
+        },
+        {
+          "name": "bestand",
+          "typ": {
+            "art": "ganzzahl"
+          },
+          "optional": false
+        },
+        {
+          "name": "mindestbestand",
+          "typ": {
+            "art": "ganzzahl"
+          },
+          "optional": false
+        },
+        {
+          "name": "preis",
+          "typ": {
+            "art": "dezimalzahl"
+          },
+          "optional": false
+        }
+      ],
+      "ergebnis": {
+        "art": "struktur",
+        "name": "Ware"
+      },
+      "anmeldung": true,
+      "rollen": [
+        "verwalter"
+      ],
+      "zeitlimit_ms": 30000,
+      "fehler": [
+        "eingabe.ungueltig",
+        "berechtigung.verweigert",
+        "datenbank.fehler",
+        "anwendung.fehler"
+      ]
+    },
+    {
+      "name": "BestandBuchen",
+      "parameter": [
+        {
+          "name": "nummer",
+          "typ": {
+            "art": "schrift"
+          },
+          "optional": false
+        },
+        {
+          "name": "menge",
+          "typ": {
+            "art": "ganzzahl"
+          },
+          "optional": false
+        }
+      ],
+      "ergebnis": {
+        "art": "struktur",
+        "name": "Ware"
+      },
+      "anmeldung": true,
+      "rollen": [],
+      "zeitlimit_ms": 30000,
+      "fehler": [
+        "eingabe.ungueltig",
+        "berechtigung.verweigert",
+        "datenbank.fehler",
+        "anwendung.fehler"
+      ]
+    },
+    {
+      "name": "Kennzahlen",
+      "parameter": [],
+      "ergebnis": {
+        "art": "folge",
+        "element": {
+          "art": "ganzzahl"
+        }
+      },
+      "anmeldung": true,
+      "rollen": [],
+      "zeitlimit_ms": 30000,
+      "fehler": [
+        "eingabe.ungueltig",
+        "berechtigung.verweigert",
+        "datenbank.fehler",
+        "anwendung.fehler"
+      ]
+    },
+    {
+      "name": "Abmelden",
+      "parameter": [],
+      "ergebnis": {
+        "art": "nichts"
+      },
+      "anmeldung": true,
+      "rollen": [],
+      "zeitlimit_ms": 30000,
+      "fehler": [
+        "eingabe.ungueltig",
+        "berechtigung.verweigert",
+        "datenbank.fehler",
+        "anwendung.fehler"
+      ]
+    }
+  ],
+  "strukturen": [
+    {
+      "name": "Benutzer",
+      "felder": [
+        {
+          "name": "kennung",
+          "typ": {
+            "art": "schrift"
+          },
+          "optional": false
+        },
+        {
+          "name": "anzeigename",
+          "typ": {
+            "art": "schrift"
+          },
+          "optional": false
+        },
+        {
+          "name": "kennwortstreu",
+          "typ": {
+            "art": "schrift"
+          },
+          "optional": false
+        },
+        {
+          "name": "rolle",
+          "typ": {
+            "art": "schrift"
+          },
+          "optional": false
+        }
+      ]
+    },
+    {
+      "name": "Ware",
+      "felder": [
+        {
+          "name": "nummer",
+          "typ": {
+            "art": "schrift"
+          },
+          "optional": false
+        },
+        {
+          "name": "bezeichnung",
+          "typ": {
+            "art": "schrift"
+          },
+          "optional": false
+        },
+        {
+          "name": "bestand",
+          "typ": {
+            "art": "ganzzahl"
+          },
+          "optional": false
+        },
+        {
+          "name": "mindestbestand",
+          "typ": {
+            "art": "ganzzahl"
+          },
+          "optional": false
+        },
+        {
+          "name": "preis",
+          "typ": {
+            "art": "dezimalzahl"
+          },
+          "optional": false
+        }
+      ]
+    }
+  ]
+}

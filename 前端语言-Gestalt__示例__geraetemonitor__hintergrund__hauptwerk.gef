@@ -1,0 +1,125 @@
+// Gerätemonitor: echte HTTP-Telemetrie, SQLite-Historie und Alarmgrenzen.
+// Der Simulator ist ein eigenständiges .gef-Programm und sendet JSON per HTTP.
+
+tabelle Benutzer {
+    kennung :: Schrift @schlüssel
+    anzeigename :: Schrift
+    kennwortstreu :: Schrift
+    rolle :: Schrift
+}
+
+tabelle Gerät {
+    kennung :: Schrift @schlüssel
+    name :: Schrift
+    token :: Schrift @eindeutig
+    temperaturgrenze :: Ganzzahl
+    schwingungsgrenze :: Ganzzahl
+}
+
+tabelle Messwert {
+    kennung :: Schrift @schlüssel
+    gerät :: Schrift
+    temperatur :: Ganzzahl
+    schwingung :: Ganzzahl
+    zeitpunkt :: Schrift
+    alarm :: Wahrheitswert
+}
+
+schnittstelle Gerätedienst {
+    zugang Anmelden [benutzer :: Schrift; kennwort :: Schrift] ergibt Schrift
+    zugang Geräte [] ergibt Folge[Gerät] @anmeldung
+    zugang Messwerte [] ergibt Folge[Messwert] @anmeldung
+    zugang Melden [
+        token :: Schrift;
+        kennung :: Schrift;
+        temperatur :: Ganzzahl;
+        schwingung :: Ganzzahl;
+        zeitpunkt :: Schrift
+    ] ergibt Wahrheitswert
+}
+
+werk Initialisieren {
+    beginn {
+        wert konten :: Folge[Benutzer] := speicher_alle[Benutzer]
+        wenn länge[konten] = 0 {
+            speicher_anlegen[Benutzer; Benutzer {
+                kennung: „admin“,
+                anzeigename: „Administrator“,
+                kennwortstreu: kennwort_hash[„gefuege2026“],
+                rolle: „verwalter“
+            }]
+            speicher_anlegen[Benutzer; Benutzer {
+                kennung: „monitor“,
+                anzeigename: „Monitor“,
+                kennwortstreu: kennwort_hash[„monitor2026“],
+                rolle: „benutzer“
+            }]
+        }
+        wert geräte :: Folge[Gerät] := speicher_alle[Gerät]
+        wenn länge[geräte] = 0 {
+            speicher_anlegen[Gerät; Gerät {
+                kennung: „G-100“,
+                name: „Fräse 1“,
+                token: „token-fraese-1“,
+                temperaturgrenze: 75,
+                schwingungsgrenze: 65
+            }]
+            speicher_anlegen[Gerät; Gerät {
+                kennung: „G-200“,
+                name: „Presse 2“,
+                token: „token-presse-2“,
+                temperaturgrenze: 70,
+                schwingungsgrenze: 55
+            }]
+        }
+    }
+}
+
+dienst Gerätedienst {
+    zugang Anmelden [benutzer :: Schrift; kennwort :: Schrift] ergibt Schrift {
+        wert treffer :: Folge[Benutzer] := speicher_suchen[Benutzer; benutzer]
+        wenn länge[treffer] = 0 {
+            wirf „Benutzer oder Kennwort ist falsch.“
+        }
+        wert konto :: Benutzer := treffer[0]
+        wenn nicht kennwort_prüfen[kennwort; konto.kennwortstreu] {
+            wirf „Benutzer oder Kennwort ist falsch.“
+        }
+        ergebnis sitzung_erzeugen[konto.kennung; konto.rolle]
+    }
+
+    zugang Geräte [] ergibt Folge[Gerät] @anmeldung {
+        ergebnis speicher_alle[Gerät]
+    }
+
+    zugang Messwerte [] ergibt Folge[Messwert] @anmeldung {
+        ergebnis speicher_alle[Messwert]
+    }
+
+    zugang Melden [
+        token :: Schrift;
+        kennung :: Schrift;
+        temperatur :: Ganzzahl;
+        schwingung :: Ganzzahl;
+        zeitpunkt :: Schrift
+    ] ergibt Wahrheitswert {
+        wert treffer :: Folge[Gerät] := speicher_suchen[Gerät; token]
+        wenn länge[treffer] = 0 {
+            wirf „Unbekanntes Gerätetoken.“
+        }
+        wert g :: Gerät := treffer[0]
+        wenn g.token <> token {
+            wirf „Unbekanntes Gerätetoken.“
+        }
+        wert alarm :: Wahrheitswert := temperatur > g.temperaturgrenze oder schwingung > g.schwingungsgrenze
+        speicher_anlegen[Messwert; Messwert {
+            kennung: kennung,
+            gerät: g.kennung,
+            temperatur: temperatur,
+            schwingung: schwingung,
+            zeitpunkt: zeitpunkt,
+            alarm: alarm
+        }]
+        ergebnis alarm
+    }
+}

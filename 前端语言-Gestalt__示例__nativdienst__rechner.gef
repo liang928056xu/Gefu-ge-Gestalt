@@ -1,0 +1,13 @@
+// Nativer HTTP-Dienst der Stufe 1: mehrere Ganzzahl-Zugänge.
+// Jeder Routenrumpf wird mit Cranelift zu Maschinencode kompiliert.
+dienst Rechner {
+    zugang Summe [a :: Ganzzahl; b :: Ganzzahl] ergibt Ganzzahl {
+        ergebnis a + b
+    }
+    zugang Produkt [a :: Ganzzahl; b :: Ganzzahl] ergibt Ganzzahl {
+        ergebnis a * b
+    }
+    zugang Hallo [vorname :: Schrift; nachname :: Schrift] ergibt Schrift {
+        ergebnis „Hallo, “ + vorname + „ “ + nachname + „!“
+    }
+}

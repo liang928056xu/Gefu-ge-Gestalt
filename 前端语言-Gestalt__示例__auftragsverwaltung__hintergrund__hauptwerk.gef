@@ -1,0 +1,177 @@
+// Auftragsverwaltung: Zustandsmaschine + versionierte SQLite-Persistenz.
+// Die Oberfläche spricht ausschließlich über den typisierten Dienst.
+
+tabelle Benutzer {
+    kennung :: Schrift @schlüssel
+    anzeigename :: Schrift
+    kennwortstreu :: Schrift
+    rolle :: Schrift
+}
+
+tabelle Auftrag {
+    nummer :: Schrift @schlüssel
+    bezeichnung :: Schrift
+    menge :: Ganzzahl
+    phase :: Schrift
+    version :: Ganzzahl
+}
+
+zustandswerk Auftragsfluss {
+    zustand Neu {
+        nummer :: Schrift
+        bezeichnung :: Schrift
+        menge :: Ganzzahl
+        version :: Ganzzahl
+    }
+    zustand Geprüft {
+        nummer :: Schrift
+        bezeichnung :: Schrift
+        menge :: Ganzzahl
+        version :: Ganzzahl
+    }
+    zustand Freigegeben {
+        nummer :: Schrift
+        bezeichnung :: Schrift
+        menge :: Ganzzahl
+        version :: Ganzzahl
+    }
+    anfang Neu
+    ende Freigegeben
+    wechsel Neu -> Geprüft { }
+    wechsel Geprüft -> Freigegeben { }
+}
+
+schnittstelle Auftragsdienst {
+    zugang Anmelden [benutzer :: Schrift; kennwort :: Schrift] ergibt Schrift
+    zugang Auftragsliste [] ergibt Folge[Auftrag] @anmeldung
+    zugang Anlegen [nummer :: Schrift; bezeichnung :: Schrift; menge :: Ganzzahl] ergibt Auftrag @anmeldung
+    zugang Prüfen [nummer :: Schrift; erwartete_version :: Ganzzahl] ergibt Auftrag @anmeldung @rolle: verwalter
+    zugang Freigeben [nummer :: Schrift; erwartete_version :: Ganzzahl] ergibt Auftrag @anmeldung @rolle: verwalter
+}
+
+werk Initialisieren {
+    beginn {
+        wert konten :: Folge[Benutzer] := speicher_alle[Benutzer]
+        wenn länge[konten] = 0 {
+            speicher_anlegen[Benutzer; Benutzer {
+                kennung: „admin“,
+                anzeigename: „Administrator“,
+                kennwortstreu: kennwort_hash[„gefuege2026“],
+                rolle: „verwalter“
+            }]
+            speicher_anlegen[Benutzer; Benutzer {
+                kennung: „lager“,
+                anzeigename: „Lagerteam“,
+                kennwortstreu: kennwort_hash[„lager2026“],
+                rolle: „benutzer“
+            }]
+        }
+        wert auftraege :: Folge[Auftrag] := speicher_alle[Auftrag]
+        wenn länge[auftraege] = 0 {
+            speicher_anlegen[Auftrag; Auftrag {
+                nummer: „AU-1001“,
+                bezeichnung: „Gehäuse fräsen“,
+                menge: 20,
+                phase: „Neu“,
+                version: 0
+            }]
+            speicher_anlegen[Auftrag; Auftrag {
+                nummer: „AU-1002“,
+                bezeichnung: „Welle drehen“,
+                menge: 8,
+                phase: „Neu“,
+                version: 0
+            }]
+        }
+    }
+}
+
+dienst Auftragsdienst {
+    zugang Anmelden [benutzer :: Schrift; kennwort :: Schrift] ergibt Schrift {
+        wert treffer :: Folge[Benutzer] := speicher_suchen[Benutzer; benutzer]
+        wenn länge[treffer] = 0 {
+            wirf „Benutzer oder Kennwort ist falsch.“
+        }
+        wert konto :: Benutzer := treffer[0]
+        wenn nicht kennwort_prüfen[kennwort; konto.kennwortstreu] {
+            wirf „Benutzer oder Kennwort ist falsch.“
+        }
+        ergebnis sitzung_erzeugen[konto.kennung; konto.rolle]
+    }
+
+    zugang Auftragsliste [] ergibt Folge[Auftrag] @anmeldung {
+        ergebnis speicher_alle[Auftrag]
+    }
+
+    zugang Anlegen [nummer :: Schrift; bezeichnung :: Schrift; menge :: Ganzzahl] ergibt Auftrag @anmeldung {
+        wenn länge[nummer] = 0 {
+            wirf „Die Auftragsnummer fehlt.“
+        }
+        wenn menge <= 0 {
+            wirf „Die Menge muss positiv sein.“
+        }
+        ergebnis speicher_anlegen[Auftrag; Auftrag {
+            nummer: nummer,
+            bezeichnung: bezeichnung,
+            menge: menge,
+            phase: „Neu“,
+            version: 0
+        }]
+    }
+
+    zugang Prüfen [nummer :: Schrift; erwartete_version :: Ganzzahl] ergibt Auftrag @anmeldung @rolle: verwalter {
+        wert treffer :: Folge[Auftrag] := speicher_suchen[Auftrag; nummer]
+        wenn länge[treffer] = 0 {
+            wirf „Der Auftrag wurde nicht gefunden.“
+        }
+        wert a :: Auftrag := treffer[0]
+        wenn a.version <> erwartete_version {
+            konflikt[„Der Auftrag wurde zwischenzeitlich geändert.“]
+        }
+        wenn a.phase <> „Neu“ {
+            wirf „Nur neue Aufträge können geprüft werden.“
+        }
+        wert neu :: Auftragsfluss@Neu := Auftragsfluss@Neu {
+            nummer: a.nummer,
+            bezeichnung: a.bezeichnung,
+            menge: a.menge,
+            version: a.version
+        }
+        überführen neu nach Geprüft
+        ergebnis speicher_aktualisieren_versioniert[Auftrag; Auftrag {
+            nummer: a.nummer,
+            bezeichnung: a.bezeichnung,
+            menge: a.menge,
+            phase: zustand_name[neu],
+            version: a.version + 1
+        }; erwartete_version]
+    }
+
+    zugang Freigeben [nummer :: Schrift; erwartete_version :: Ganzzahl] ergibt Auftrag @anmeldung @rolle: verwalter {
+        wert treffer :: Folge[Auftrag] := speicher_suchen[Auftrag; nummer]
+        wenn länge[treffer] = 0 {
+            wirf „Der Auftrag wurde nicht gefunden.“
+        }
+        wert a :: Auftrag := treffer[0]
+        wenn a.version <> erwartete_version {
+            konflikt[„Der Auftrag wurde zwischenzeitlich geändert.“]
+        }
+        wenn a.phase <> „Geprüft“ {
+            wirf „Nur geprüfte Aufträge können freigegeben werden.“
+        }
+        wert frei :: Auftragsfluss@Geprüft := Auftragsfluss@Geprüft {
+            nummer: a.nummer,
+            bezeichnung: a.bezeichnung,
+            menge: a.menge,
+            version: a.version
+        }
+        überführen frei nach Freigegeben
+        ergebnis speicher_aktualisieren_versioniert[Auftrag; Auftrag {
+            nummer: a.nummer,
+            bezeichnung: a.bezeichnung,
+            menge: a.menge,
+            phase: zustand_name[frei],
+            version: a.version + 1
+        }; erwartete_version]
+    }
+}

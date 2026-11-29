@@ -1,0 +1,19 @@
+// Gerätesimulator: eigenständiges Gefüge-Programm, kein Rust-Businesscode.
+werk Simulator {
+    beginn {
+        wert token :: Schrift := „token-fraese-1“
+        wert gerät :: Schrift := „G-100“
+        wert zaehler :: Ganzzahl := 0
+        solange wahr {
+            wert temperatur :: Ganzzahl := zufall[58; 88]
+            wert schwingung :: Ganzzahl := zufall[20; 78]
+            wert kennung :: Schrift := text[jetzt[]] + „-“ + gerät + „-“ + text[zaehler]
+            wert zeitpunkt :: Schrift := text[jetzt[]]
+            wert rumpf :: Schrift := „{"protokoll":1,"schnittstelle":"Gerätedienst","zugang":"Melden","parameter":{"token":"“ + token + „","kennung":"“ + kennung + „","temperatur":“ + text[temperatur] + „,"schwingung":“ + text[schwingung] + „,"zeitpunkt":"“ + zeitpunkt + „"}}“
+            http_anfrage[„http://127.0.0.1:7880/aufruf“; rumpf]
+            ausgeben text[temperatur] + „ °C, “ + text[schwingung] + „ µm“
+            setze zaehler := zaehler + 1
+            warte[1000]
+        }
+    }
+}

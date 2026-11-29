@@ -1,0 +1,19 @@
+gestaltung Haupttaste:
+    normal:
+        hintergrund ← farbe(35; 94; 170)
+        vordergrund ← farbe(255; 255; 255)
+        rundung ← 8
+    bei zeigerkontakt:
+        hintergrund ← farbe(28; 78; 145)
+
+gestaltung NebenTaste:
+    normal:
+        hintergrund ← farbe(232; 236; 243)
+        vordergrund ← farbe(38; 46; 60)
+        rundung ← 8
+
+gestaltung Karte:
+    normal:
+        hintergrund ← farbe(255; 255; 255)
+        rundung ← 12
+        innenraum ← 18
