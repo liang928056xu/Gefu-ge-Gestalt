@@ -1,0 +1,22 @@
+[workspace]
+resolver = "2"
+members = ["gestalt", "gemeinsam", "minifb"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+license = "EUPL-1.2"
+authors = ["Gefüge-Gestalt-Entwicklung"]
+
+[workspace.dependencies]
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+unicode-normalization = "0.1"
+tiny-skia = "0.11"
+fontdue = "0.9"
+png = "0.17"
+minifb = { path = "minifb" }
+
+[profile.release]
+lto = "thin"
+codegen-units = 1

@@ -1,0 +1,11 @@
+// Werkstatt-Manifest der Auftragsverwaltung.
+werk Vorhaben {
+    beginn {
+        wert name :: Schrift := „Auftragsverwaltung“
+        wert version :: Schrift := „0.1.0“
+        wert dienst :: Schrift := „Auftragsdienst“
+        wert datenbank :: Schrift := „daten/auftraege.db“
+        wert adresse :: Schrift := „127.0.0.1:7879“
+        wert startseite :: Schrift := „oberflaeche/auftraege.gest“
+    }
+}
